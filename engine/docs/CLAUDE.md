@@ -1,4 +1,4 @@
-# TcgScanner - backend
+# Sukyan - backend
 
 ## Commandes (uv)
 - Installer : uv sync

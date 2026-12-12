@@ -54,6 +54,7 @@ export interface ScanOutput {
 export interface ScanFormProps {
   preview: string | null // URL locale de l'apercu, null tant qu'aucune image n'est choisie
   isSending: boolean
+  error: string | null // message affiche sous le bouton (fichier refuse ou echec du scan)
   onImageChange: (image: File | null) => void
   onSubmit: () => void
 }
@@ -63,7 +64,5 @@ export interface PriceCardProps {
 }
 
 export interface ScanResultProps {
-  result: ScanOutput | null
-  isSending: boolean
-  error: string | null
+  result: ScanOutput // la carte de resultat n'est affichee que quand un resultat existe
 }

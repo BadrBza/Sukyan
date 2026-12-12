@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = "TcgScanner"
+    app_name: str = "Sukyan"
     database_url: str
     cors_origins: list[str] = ["http://localhost:5173"]
     google_api_key: SecretStr

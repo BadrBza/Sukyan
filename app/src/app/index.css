@@ -1,3 +1,47 @@
 /* Seul fichier CSS : il charge Tailwind. Les styles s'ecrivent en classes dans les composants
    (la police Inter est appliquee par une classe sur <body>, dans index.html). */
 @import 'tailwindcss';
+
+/* Couleurs et police des titres de la DA, utilisees dans les classes Tailwind avec
+   bg-(--brand-blue), text-(--brand-navy), font-(family-name:--font-display)... */
+:root {
+  /* Palette sobre : un bleu vif et des bleus nuit. Pas de jaune ni de rouge. */
+  --brand-blue: #2a75bb; /* boutons principaux, lien actif, liens (texte blanc dessus) */
+  --brand-blue-light: #8cc4ff; /* mots mis en avant sur fond fonce */
+  --brand-navy: #003a70; /* titres et texte, survol des boutons */
+  --brand-navy-dark: #0a1e3c; /* footer, bloc du prix, voile sur le fond anime */
+  --font-display: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Defilement du fond anime (features/showcase) : la rangee contient sa liste de cartes deux
+   fois, donc glisser de la moitie de sa largeur ramene exactement au point de depart. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Ligne lumineuse qui parcourt la photo pendant l'analyse. */
+@keyframes scan-line {
+  from {
+    top: 0;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+/* Apparition de la carte de resultat : fondu et legere montee. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

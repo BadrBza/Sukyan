@@ -1,4 +1,4 @@
-# TcgScanner - backend
+# Sukyan - backend
 
 Backend FastAPI + PostgreSQL (SQLAlchemy 2.0, migrations Alembic) + assistant LLM Gemini (LangChain).
 Conventions dans `docs/fastapi-backend-SKILL.md`.

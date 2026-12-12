@@ -1,7 +1,7 @@
 [project]
 name = "tcgscanner"
 version = "0.1.0"
-description = "Backend FastAPI pour TcgScanner"
+description = "Backend FastAPI pour Sukyan"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
