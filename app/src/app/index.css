@@ -1,0 +1,3 @@
+/* Seul fichier CSS : il charge Tailwind. Les styles s'ecrivent en classes dans les composants
+   (la police Inter est appliquee par une classe sur <body>, dans index.html). */
+@import 'tailwindcss';

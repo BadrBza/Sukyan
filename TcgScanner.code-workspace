@@ -1,0 +1,6 @@
+{
+  "folders": [
+    { "name": "engine (backend)", "path": "engine" },
+    { "name": "app (front)", "path": "app" }
+  ]
+}
