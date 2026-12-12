@@ -8,5 +8,5 @@ class ChatInput:
     """Ce qui entre dans le modele."""
 
     message: str = Field(
-        min_length=1, max_length=2000, description="La question posee a l'assistant."
+        min_length=1, max_length=500, description="La question posee a l'assistant."
     )
