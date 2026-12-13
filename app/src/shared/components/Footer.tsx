@@ -10,7 +10,7 @@ export function Footer() {
           to="/"
           className="inline-flex items-center gap-2.5 font-(family-name:--font-display) text-lg font-extrabold"
         >
-          <LogoMark className="size-7" paper="var(--brand-navy-dark)" />
+          <LogoMark className="h-7 w-auto" />
           Sukyan
         </Link>
         <p className="mt-2 text-sm text-white/70">Le prix de tes cartes, en une photo.</p>

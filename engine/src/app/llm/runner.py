@@ -21,12 +21,6 @@ from app.schemas import CardInfo, CardReading
 logger = logging.getLogger(__name__)
 
 
-def answer(question: str) -> str:
-    """Reponse de l'agent a une question ecrite."""
-    text, _ = _run_agent(question)
-    return text
-
-
 def read_card(image: bytes, mime_type: str) -> CardReading:
     """Scan, etape 1 : le modele recopie ce qui est imprime en haut et en bas de la carte."""
     message = {
@@ -46,15 +40,10 @@ def search_card(reading: CardReading) -> tuple[str, CardInfo | None]:
 
     Renvoie sa reponse, et la carte trouvee (None si introuvable).
     """
-    text, messages = _run_agent(describe_reading(reading))
-    return text, _found_card(messages)
-
-
-def _run_agent(content: str) -> tuple[str, list[AnyMessage]]:
-    """Envoie un message texte a l'agent. Renvoie sa reponse et l'historique de l'echange."""
+    message = {"role": "user", "content": describe_reading(reading)}
     with _llm_errors():
-        result = agent.invoke({"messages": [{"role": "user", "content": content}]})
-    return result["structured_response"].answer, result["messages"]
+        result = agent.invoke({"messages": [message]})
+    return result["structured_response"].answer, _found_card(result["messages"])
 
 
 def _found_card(messages: list[AnyMessage]) -> CardInfo | None:
@@ -76,7 +65,8 @@ def _found_card(messages: list[AnyMessage]) -> CardInfo | None:
 
 @contextmanager
 def _llm_errors() -> Generator[None]:
-    """Transforme les erreurs de LangChain en erreurs metier (reponses 503 et 502, main.py)."""
+    """Transforme les erreurs de LangChain en erreurs metier (reponses 503 et 502 : voir
+    api/exception_handlers.py)."""
     try:
         yield
     except (ModelRateLimitError, ModelAPIError) as e:  # quota, surcharge, panne reseau

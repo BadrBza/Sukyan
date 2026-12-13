@@ -5,7 +5,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.core.config import get_settings
 from app.llm.prompt_system.system import SYSTEM_PROMPT
 from app.llm.tools import TOOLS
-from app.schemas import CardReading, ChatOutput
+from app.schemas import AgentAnswer, CardReading
 
 settings = get_settings()
 
@@ -24,7 +24,7 @@ agent = create_agent(
     model=llm,
     tools=TOOLS,
     system_prompt=SYSTEM_PROMPT,
-    response_format=ChatOutput,
+    response_format=AgentAnswer,
     middleware=[ToolCallLimitMiddleware(run_limit=MAX_TOOL_CALLS_PER_QUESTION)],
 ).with_config(recursion_limit=MAX_AGENT_STEPS)
 

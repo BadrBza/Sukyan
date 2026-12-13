@@ -6,13 +6,17 @@ Front React + TypeScript (Vite) + Tailwind CSS + React Router, qui parle au back
 
 ```bash
 npm install
-cp .env.example .env     # VITE_API_URL = adresse du backend
+cp .env.example .env     # VITE_API_URL = adresse du backend (http://localhost:8000)
 npm run dev
 ```
 
 Ouvrir http://localhost:5173 (et pas 127.0.0.1:5173 : c'est une autre origine,
 refusee par le CORS du backend sauf si on l'ajoute a `CORS_ORIGINS` dans `engine/.env`).
 Le backend doit tourner en parallele (voir `../engine/README.md`).
+
+`VITE_API_URL` doit pointer sur `http://localhost:8000`, pas `127.0.0.1:8000` : le front et
+l'API doivent etre sur le meme site (`localhost`), sinon le navigateur bloque les cookies de
+connexion.
 
 ## Commandes
 
@@ -27,33 +31,43 @@ Supprimer une feature = supprimer son dossier.
 
 ```
 src/
-  main.tsx                # point d'entree (monte <App />)
+  main.tsx                # point d'entree (monte <App /> dans <AuthProvider>)
   app/
-    App.tsx               # les routes : / (accueil), /scan ; URL inconnue -> /
+    App.tsx               # les routes : / (accueil), /scan, /connexion, /inscription ; URL inconnue -> /
     Layout.tsx            # cadre commun : Navbar, la page (<Outlet />), Footer
+    Navbar.tsx            # barre du haut : logo (lien vers l'accueil), puis "Me connecter" ou le profil
     pages/                # une page = assemble des features, sans logique propre
-      LandingPage.tsx     # accueil : panneau bleu, bouton vers /scan
+      LandingPage.tsx     # accueil : bouton vers /scan ; liens connexion / inscription si deconnecte
       ScanPage.tsx        # scan : photo a gauche, resultat a droite
+      LoginPage.tsx       # /connexion : email + mot de passe
+      RegisterPage.tsx    # /inscription : photo de profil (facultative), pseudo, email, mot de passe
     index.css             # charge Tailwind + couleurs et police des titres (variables CSS)
   features/
+    auth/                 # connexion, inscription, profil
+      api/                # login, register (FormData avec la photo), logout, getMe
+      context/            # AuthProvider (compte connecte, charge au demarrage) + AuthContext
+      hooks/              # useAuth : lit le contexte
+      components/         # LoginForm, RegisterForm, AuthCard (cadre des 2 pages), UserMenu (profil dans la navbar), Avatar, AvatarPicker, TextField
+      types.ts            # User, LoginInput, RegisterInput
     scan/                 # scan d'une carte en photo
       api/                # appels au backend (scanCard)
       components/         # ScanForm (photo, analyse, erreur), ScanResult (le prix, affiche seulement avec un resultat), PriceCard
       hooks/              # useScan : etat du scan
       types.ts            # donnees echangees + props des composants
-    health/               # statut du backend (BackendStatus, useBackendStatus), plus affiche pour l'instant
-    chat/                 # question ecrite a l'assistant (api seulement, pas encore affiche)
     showcase/             # fond anime : cartes des differents TCG qui defilent (CardBackground)
   shared/
     components/
-      Navbar.tsx          # barre du haut : logo a gauche (lien vers l'accueil), lien Scanner
       Footer.tsx          # pied de page : logo, slogan, mentions
-      Logo.tsx            # logo (éventail de 5 cartes, couleur du texte)
+      Logo.tsx            # logo (carte à jouer : enseignes, étoile et goutte, couleur du texte)
     lib/apiClient.ts      # request<T>(), la seule fonction qui appelle le backend
+    lib/image.ts          # checkImage : format (JPEG, PNG, WebP) et taille max, pour le scan et l'avatar
+    hooks/                # useSubmit (envoi d'un formulaire : en cours, erreur), useObjectUrl (apercu d'une photo)
+    ui/                   # styles communs (PANEL, BUTTON, INPUT...), PageHeader, SubmitButton, FormAlert, HiddenImageInput
   vite-env.d.ts           # types des variables de .env
 ```
 
-Ne mettre dans `shared/` que ce qui sert a plusieurs features.
+Ne mettre dans `shared/` que ce qui sert a plusieurs features, et rien qui depende d'une feature
+(la Navbar, qui affiche le profil, est donc dans `app/`).
 
 ## Ajouter un appel au backend
 
@@ -62,13 +76,26 @@ Ne mettre dans `shared/` que ce qui sert a plusieurs features.
 2. Dans `src/features/<feature>/api/`, ajouter une fonction typee qui appelle `request<T>()`.
 3. Si un schema Python change, mettre a jour l'interface TypeScript correspondante.
 
+## Connexion
+
+Le backend pose deux cookies HttpOnly : le front ne voit jamais les jetons, il les envoie
+simplement avec chaque requete (`credentials: 'include'` dans `apiClient`).
+
+- Le jeton d'acces ne vit que 15 minutes. Quand une requete repond 401, `apiClient` appelle
+  `POST /api/v1/auth/refresh` une fois (une seule demande, meme si plusieurs requetes echouent
+  en meme temps), puis rejoue la requete. Si le renouvellement echoue, l'utilisateur est
+  deconnecte.
+- `useAuth()` donne `user` (ou `null`), `isLoading`, `login`, `register` et `logout`.
+- Au chargement d'une page, la console affiche des 401 quand personne n'est connecte : c'est
+  la reponse normale de `/users/me` et de `/auth/refresh`.
+
 ## Styles
 
 Tailwind CSS 4 (plugin `@tailwindcss/vite`) : les styles s'ecrivent en classes dans le JSX
 (`className="flex gap-2"`), pas de fichier `.css` par composant.
 
-Direction artistique : fond blanc, grands panneaux bleu ciel, boutons jaunes rectangulaires,
-titres en majuscules.
+Direction artistique : sobre, fond blanc, coins arrondis, boutons bleus, titres en minuscules
+(majuscule en debut de phrase).
 
 - Couleurs : palette sobre, sans jaune ni rouge (bleu `#2a75bb`, bleus nuit `#003a70` et
   `#0a1e3c`), en variables CSS dans `src/app/index.css` (`--brand-blue`, `--brand-navy`,

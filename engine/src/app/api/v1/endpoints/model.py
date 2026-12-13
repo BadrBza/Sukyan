@@ -2,19 +2,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, UploadFile, status
 
-from app.schemas import ChatInput, ChatOutput, ScanInput, ScanOutput
-from app.services import chat_service, scan_service
-from app.utils.image import MAX_IMAGE_SIZE
+from app.api.uploads import MULTIPART_OVERHEAD, read_upload
+from app.schemas import ScanInput, ScanOutput
+from app.services import scan_service
+from app.utils.image import FORMATS_LABEL, MAX_IMAGE_SIZE
 
 router = APIRouter(prefix="/model", tags=["model"])
 
-# Image + enveloppe multipart (separateurs, en-tetes de la partie).
-MAX_SCAN_BODY_SIZE = MAX_IMAGE_SIZE + 64 * 1024
-
-
-@router.post("/chat", response_model=ChatOutput, status_code=status.HTTP_200_OK)
-def chat(data: ChatInput) -> ChatOutput:
-    return chat_service.ask(data)
+MAX_SCAN_BODY_SIZE = MAX_IMAGE_SIZE + MULTIPART_OVERHEAD
 
 
 @router.post(
@@ -27,8 +22,6 @@ def chat(data: ChatInput) -> ChatOutput:
     form_limits={"max_files": 1, "max_fields": 0},
 )
 def scan(
-    image: Annotated[UploadFile, File(description="Photo de la carte (JPEG, PNG ou WebP).")],
+    image: Annotated[UploadFile, File(description=f"Photo de la carte ({FORMATS_LABEL}).")],
 ) -> ScanOutput:
-    # Lecture bornee : jamais plus de MAX_IMAGE_SIZE + 1 octets en memoire (le +1 permet au
-    # service de voir que le fichier est trop lourd).
-    return scan_service.scan(ScanInput(image=image.file.read(MAX_IMAGE_SIZE + 1)))
+    return scan_service.scan(ScanInput(image=read_upload(image, MAX_IMAGE_SIZE) or b""))

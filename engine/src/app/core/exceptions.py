@@ -14,5 +14,24 @@ class ModelNoAnswer(Exception):
     """Le LLM a repondu, mais sans reponse exploitable (boucle d'appels de tools, JSON invalide)."""
 
 
+class UserAlreadyExists(Exception):
+    """L'email ou le pseudo choisi a l'inscription appartient deja a un autre compte."""
+
+
+class InvalidCredentials(Exception):
+    """Connexion refusee : email inconnu ou mauvais mot de passe (meme message pour les deux)."""
+
+
+class NotAuthenticated(Exception):
+    """Aucune session valide : pas de cookie, jeton faux ou expire, ou compte supprime."""
+
+    def __init__(self, message: str = "Tu n'es pas connecté.") -> None:
+        super().__init__(message)
+
+
+class AvatarStorageUnavailable(Exception):
+    """Le stockage des photos de profil (Cloudinary) ne repond pas ou refuse l'envoi."""
+
+
 class CardSourceUnavailable(Exception):
     """La source des cartes et des prix (TCGdex) est injoignable ou repond en erreur."""
