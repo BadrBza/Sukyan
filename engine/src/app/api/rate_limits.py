@@ -6,8 +6,9 @@ dependencies=[Depends(...)] ; au-dela de la limite, AuthX leve RateLimitExceeded
 api/exception_handlers.py traduit en 429.
 
 L'IP est celle de la connexion (jamais X-Forwarded-For, que n'importe qui peut ecrire). Les
-compteurs sont en memoire, dans le processus : voir "Avant la mise en production" dans le
-README (proxy, plusieurs workers).
+compteurs sont en memoire, dans le processus. En production : derriere un proxy, lancer uvicorn
+avec --proxy-headers --forwarded-allow-ips=<IP du proxy> ; avec plusieurs workers, stocker les
+compteurs dans Redis.
 """
 
 from authx import RateLimiter
