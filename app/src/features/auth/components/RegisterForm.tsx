@@ -6,6 +6,7 @@ import { SubmitButton } from '../../../shared/ui/SubmitButton'
 import { MAX_AVATAR_SIZE } from '../api/auth'
 import { useAuth } from '../hooks/useAuth'
 import { AvatarPicker } from './AvatarPicker'
+import { PasswordField } from './PasswordField'
 import { TextField } from './TextField'
 
 // Inscription : pseudo, email, mot de passe et photo de profil facultative. Les regles sont
@@ -54,9 +55,8 @@ export function RegisterForm() {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <TextField
+      <PasswordField
         label="Mot de passe"
-        type="password"
         autoComplete="new-password"
         required
         minLength={8}

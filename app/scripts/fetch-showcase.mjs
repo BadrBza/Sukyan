@@ -9,7 +9,10 @@ import { extname } from 'node:path'
 
 const OUT_DIR = new URL('../src/assets/showcase/', import.meta.url)
 const PAUSE_MS = 100 // entre deux appels, par politesse envers les API
-const HEADERS = { 'User-Agent': 'Sukyan/0.1 (showcase)', Accept: 'application/json' }
+const HEADERS = {
+  'User-Agent': 'Sukyan/0.1 (showcase)',
+  Accept: 'application/json',
+}
 
 function env(name) {
   const value = process.env[name]
@@ -26,56 +29,61 @@ const api = {
 }
 
 // Chaque carte : un id (nom du fichier) et la fonction qui trouve l'URL de son image.
+// Pour chaque jeu, des cartes parmi les plus recherchees (et les plus cheres) des collectionneurs.
 const CATALOGUE = {
-  pokemon: ['base1-4', 'base1-2', 'base1-15', 'base1-10', 'base1-58'].map((id) => ({
+  // Dracaufeu brillant, Noctali VMAX et Rayquaza VMAX (illustrations alternatives), Dracaufeu
+  // du Set de Base, Lugia de Neo Genesis.
+  pokemon: ['neo4-107', 'swsh7-215', 'swsh7-218', 'base1-4', 'neo1-9'].map((id) => ({
     id,
     image: async () => `${(await getJson(`${api.tcgdex}/cards/${id}`)).image}/high.webp`,
   })),
-  magic: [
-    'Black Lotus',
-    'Jace, the Mind Sculptor',
-    'Lightning Bolt',
-    'Shivan Dragon',
-    'Serra Angel',
-  ].map((name) => ({
-    id: slug(name),
-    image: async () =>
-      (await getJson(`${api.scryfall}/cards/named?exact=${encodeURIComponent(name)}`)).image_uris
-        .normal,
-  })),
+  // Le "Power Nine", dans l'edition Alpha (lea), la plus recherchee.
+  magic: ['Black Lotus', 'Ancestral Recall', 'Time Walk', 'Mox Sapphire', 'Timetwister'].map(
+    (name) => ({
+      id: slug(name),
+      image: async () =>
+        (await getJson(`${api.scryfall}/cards/named?exact=${encodeURIComponent(name)}&set=lea`))
+          .image_uris.normal,
+    }),
+  ),
   yugioh: [
-    'Dark Magician',
+    'Black Luster Soldier',
     'Blue-Eyes White Dragon',
-    'Exodia the Forbidden One',
     'Dark Magician Girl',
-    'Kuriboh',
+    'Red-Eyes Black Dragon',
+    'Exodia the Forbidden One',
   ].map((name) => ({
     id: slug(name),
     image: async () =>
       (await getJson(`${api.ygoprodeck}/cardinfo.php?name=${encodeURIComponent(name)}`)).data[0]
         .card_images[0].image_url,
   })),
+  // Secretes rares (SEC) : Luffy Gear 5, Gol D. Roger, Zoro, Shanks, Sogeking.
   // Les starters (ST..) sont sous /decks, les boosters (OP..) sous /sets.
-  onepiece: ['ST01-001', 'OP01-001', 'OP01-120', 'OP02-013', 'OP01-016'].map((id) => ({
+  onepiece: ['OP05-119', 'OP09-118', 'OP06-118', 'OP01-120', 'OP03-122'].map((id) => ({
     id,
     image: async () => {
       const kind = id.startsWith('ST') ? 'decks' : 'sets'
       const versions = await getJson(`${api.optcg}/${kind}/card/${id}/`)
-      // Plusieurs versions par carte (illustrations alternatives) : on garde l'originale.
-      return (versions.find((card) => card.card_image_id === id) ?? versions[0]).card_image
+      // Plusieurs versions par carte (illustrations alternatives) : on garde la plus chere.
+      const price = (card) => Number(card.market_price) || 0
+      return versions.reduce((best, card) => (price(card) > price(best) ? card : best)).card_image
     },
   })),
+  // Les "Overnumbered" d'Origins, versions rares des champions.
   riftbound: [
-    ['Jinx', 'ogn-030-298'],
-    ['Ahri', 'ogn-066-298'],
-    ['Yasuo', 'ogn-076-298'],
-    ['Lux', 'ogs-014-024'],
-    ['Teemo', 'ogn-121-298'],
+    ['Jinx', 'ogn-301-298'],
+    ['Yasuo', 'ogn-305-298'],
+    ['Volibear', 'ogn-300-298'],
+    ['Lee Sin', 'ogn-304-298'],
+    ['Miss Fortune', 'ogn-309-298'],
   ].map(([name, riftboundId]) => ({
     id: riftboundId,
     ext: '.webp',
     image: async () => {
-      const { items } = await getJson(`${api.riftcodex}/cards/name?fuzzy=${name}`)
+      const { items } = await getJson(
+        `${api.riftcodex}/cards/name?fuzzy=${encodeURIComponent(name)}`,
+      )
       const card = items.find((item) => item.riftbound_id === riftboundId)
       if (!card) throw new Error(`${riftboundId} introuvable`)
       // Les PNG d'origine font ~1 Mo : le CDN de Riot les sert en WebP de 400 px (~40 Ko).
@@ -105,7 +113,9 @@ async function getJson(url) {
 
 async function download(url, path) {
   await pause()
-  const response = await fetch(url, { headers: { 'User-Agent': HEADERS['User-Agent'] } })
+  const response = await fetch(url, {
+    headers: { 'User-Agent': HEADERS['User-Agent'] },
+  })
   if (!response.ok) throw new Error(`${response.status} sur ${url}`)
   await writeFile(path, Buffer.from(await response.arrayBuffer()))
 }

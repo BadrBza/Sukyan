@@ -70,7 +70,7 @@ export function UserMenu({ user }: { user: User }) {
               setIsOpen(false)
               void logout()
             }}
-            className="w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-zinc-50"
+            className="w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-zinc-50 hover:text-red-600 focus-visible:text-red-600"
           >
             Se déconnecter
           </button>

@@ -3,6 +3,7 @@ import { useSubmit } from '../../../shared/hooks/useSubmit'
 import { FormAlert } from '../../../shared/ui/FormAlert'
 import { SubmitButton } from '../../../shared/ui/SubmitButton'
 import { useAuth } from '../hooks/useAuth'
+import { PasswordField } from './PasswordField'
 import { TextField } from './TextField'
 
 // Connexion par email et mot de passe. Une fois connecte, la page redirige (voir LoginPage).
@@ -27,9 +28,8 @@ export function LoginForm() {
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <TextField
+      <PasswordField
         label="Mot de passe"
-        type="password"
         autoComplete="current-password"
         required
         value={password}
