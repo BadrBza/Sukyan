@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from app.repositories import card_repo
-from app.schemas import CardCondition, CardInfo, CardLanguage
+from app.schemas import CardCondition, CardInfo, CardLanguage, CardStamp
 
 # Coefficient applique au prix tendance pour estimer le prix selon l'etat.
 # Ordres de grandeur fixes par nous : le guide des prix Cardmarket ne distingue pas les etats.
@@ -17,18 +17,28 @@ CONDITION_FACTORS: dict[CardCondition, float] = {
 
 
 def search_card(
-    name: str, number: str | None, condition: CardCondition, language: CardLanguage
+    name: str,
+    number: str | None,
+    condition: CardCondition,
+    language: CardLanguage,
+    stamp: CardStamp | None = None,
 ) -> CardInfo | None:
     """Cherche une carte Pokemon dans sa langue et renvoie ses infos avec un prix estime pour
-    son etat ; None si introuvable. Si rien ne correspond au numero (souvent mal lu sur la
-    photo), cherche par le nom seul.
+    son etat ; None si introuvable.
+
+    Essais successifs, du plus precis au plus large : avec le tampon anniversaire (la reedition),
+    puis sans (tampon mal lu, ou reedition absente de la source), puis sans le numero (souvent
+    mal lu sur la photo).
 
     Leve CardSourceUnavailable si la source des cartes est injoignable.
     """
-    card = card_repo.find_card(name, number, language)
-    if card is None and number:
-        card = card_repo.find_card(name, None, language)
-    return _with_estimate(card, condition) if card else None
+    # dict.fromkeys : retire les essais en double (sans tampon ou sans numero) en gardant l'ordre.
+    attempts = dict.fromkeys([(number, stamp), (number, None), (None, None)])
+    for attempt_number, attempt_stamp in attempts:
+        card = card_repo.find_card(name, attempt_number, language, attempt_stamp)
+        if card:
+            return _with_estimate(card, condition)
+    return None
 
 
 def _with_estimate(card: CardInfo, condition: CardCondition) -> CardInfo:

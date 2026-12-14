@@ -7,9 +7,9 @@ import logging
 from langchain_core.exceptions import ModelAPIError, ModelRateLimitError
 from langchain_core.messages import AnyMessage, ToolMessage
 
-from app.core.exceptions import CardUnreadable, ModelUnavailable
+from app.core.exceptions import CardNotSupported, CardUnreadable, ModelUnavailable
 from app.llm.agent import agent
-from app.llm.tools.get_card import get_card
+from app.llm.tools.other_game import other_game
 from app.schemas import CardInfo
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,8 @@ def scan_card(image: bytes, mime_type: str) -> CardInfo | None:
     """L'agent lit la photo et cherche la carte avec get_card : un seul appel au LLM.
 
     Renvoie la carte trouvee (infos et prix de TCGdex), None si aucune ne correspond.
-    Leve CardUnreadable si l'agent n'a pas pu lire la carte (il n'a pas appele get_card), et
+    Leve CardNotSupported si c'est une carte d'un autre jeu (l'agent a appele other_game),
+    CardUnreadable si l'agent n'a pas pu lire la carte (il n'a appele aucun tool), et
     ModelUnavailable (reponse 503) si le LLM ne repond pas.
     """
     message = {
@@ -33,20 +34,21 @@ def scan_card(image: bytes, mime_type: str) -> CardInfo | None:
     except (ModelRateLimitError, ModelAPIError) as e:  # quota, surcharge, panne reseau
         logger.warning("LLM indisponible : %s", e)
         raise ModelUnavailable("Le modele est indisponible, reessaie plus tard.") from e
-    tool_message = _get_card_result(result["messages"])
+    tool_message = _tool_result(result["messages"])
     if tool_message is None:
         raise CardUnreadable("Je n'ai pas pu lire la carte, reprends la photo.")
+    if tool_message.name == other_game.name:
+        raise CardNotSupported(
+            f"Carte {tool_message.content} : Sukyan ne reconnaît que les cartes Pokémon "
+            "pour l'instant."
+        )
     return tool_message.artifact
 
 
-def _get_card_result(messages: list[AnyMessage]) -> ToolMessage | None:
-    """Reponse de get_card ; None si le tool n'a pas ete appele ou a refuse ses arguments
-    (nom vide...)."""
+def _tool_result(messages: list[AnyMessage]) -> ToolMessage | None:
+    """Reponse du tool appele (get_card ou other_game, tous deux return_direct : un seul est
+    appele) ; None si aucun ne l'a ete ou s'il a refuse ses arguments (nom vide...)."""
     for message in messages:
-        if (
-            isinstance(message, ToolMessage)
-            and message.name == get_card.name
-            and message.status == "success"
-        ):
+        if isinstance(message, ToolMessage) and message.status == "success":
             return message
     return None

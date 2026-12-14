@@ -12,7 +12,7 @@ import httpx
 
 from app.core.config import get_settings
 from app.core.exceptions import CardSourceUnavailable
-from app.schemas import CardInfo, CardLanguage, CardPrice
+from app.schemas import CardInfo, CardLanguage, CardPrice, CardStamp
 
 logger = logging.getLogger(__name__)
 
@@ -20,19 +20,33 @@ logger = logging.getLogger(__name__)
 MAX_CARDS = 5
 _SEPARATORS = re.compile(r"[\s\-&'’]+")  # espaces, tirets, "&" et apostrophes
 
+# Extensions TCGdex des cartes qui portent chaque tampon anniversaire (memes ids en FR et EN ;
+# S8a, M6a et MF n'existent qu'en japonais).
+_STAMP_SETS: dict[CardStamp, set[str]] = {
+    CardStamp.YEARS_25: {"cel25", "cel25cc", "2021swsh", "S8a"},
+    CardStamp.YEARS_30: {"30th", "30th-c", "M6a", "MF"},
+}
+# "Collections Classiques" : reeditions d'anciennes cartes qui gardent leur numero d'origine
+# imprime ("4/102"), alors que TCGdex les numerote dans l'extension ("CC002") : on n'y compare
+# que le nom.
+_REPRINT_SETS = {"cel25cc", "30th-c"}
 
-def find_card(name: str, number: str | None, language: CardLanguage) -> CardInfo | None:
+
+def find_card(
+    name: str, number: str | None, language: CardLanguage, stamp: CardStamp | None = None
+) -> CardInfo | None:
     """Cherche une carte par nom et, si donne, par numero imprime ("4/102" ou "4").
 
     La recherche se fait dans la langue de la carte : le nom doit etre ecrit dans cette langue
     ("リザードンex" en japonais). Une carte japonaise a les prix de sa fiche Cardmarket japonaise.
+    Avec un tampon anniversaire, seules les extensions de ce tampon sont gardees.
 
     Renvoie la premiere carte qui correspond, avec ses prix du marche (sans estimation selon
     l'etat) ; None si aucune. Leve CardSourceUnavailable si TCGdex est injoignable ou repond en
     erreur.
     """
     try:
-        card = _fetch_card(name, number, language)
+        card = _fetch_card(name, number, language, stamp)
     except httpx.HTTPError as e:
         logger.warning("TCGdex indisponible : %s", e)
         raise CardSourceUnavailable(
@@ -41,7 +55,9 @@ def find_card(name: str, number: str | None, language: CardLanguage) -> CardInfo
     return _to_card_info(card) if card else None
 
 
-def _fetch_card(name: str, number: str | None, language: CardLanguage) -> dict[str, Any] | None:
+def _fetch_card(
+    name: str, number: str | None, language: CardLanguage, stamp: CardStamp | None
+) -> dict[str, Any] | None:
     """Fiche TCGdex brute de la premiere carte qui correspond ; None si aucune."""
     card_number, set_size = _split_number(number)
     wanted = _normalize(name)
@@ -55,12 +71,17 @@ def _fetch_card(name: str, number: str | None, language: CardLanguage) -> dict[s
             c
             for c in results
             if wanted in _normalize(c["name"])
-            and (not card_number or _strip_zeros(c["localId"]) == card_number)
+            and (stamp is None or _set_id(c["id"]) in _STAMP_SETS[stamp])
+            and (
+                not card_number
+                or _is_reprint(c["id"], stamp)
+                or _strip_zeros(c["localId"]) == card_number
+            )
         ]
 
         for candidate in candidates[:MAX_CARDS]:
             card = _get(http, f"/{language}/cards/{candidate['id']}")
-            if set_size and _set_size(card) != set_size:
+            if set_size and not _is_reprint(card["id"], stamp) and _set_size(card) != set_size:
                 continue
             if language == CardLanguage.FR and not card.get("image"):
                 card["image"] = _english_image(http, card["id"])
@@ -81,6 +102,18 @@ def _english_image(http: httpx.Client, card_id: str) -> str | None:
 def _get(http: httpx.Client, path: str, **params: str) -> Any:
     """GET sur TCGdex qui renvoie le JSON, ou leve une erreur si la reponse n'est pas 2xx."""
     return http.get(path, params=params).raise_for_status().json()
+
+
+def _set_id(card_id: str) -> str:
+    """Extension d'une carte d'apres son id TCGdex : "cel25cc-CC002" -> "cel25cc"."""
+    return card_id.rsplit("-", 1)[0]
+
+
+def _is_reprint(card_id: str, stamp: CardStamp | None) -> bool:
+    """Reedition tamponnee d'une Collection Classique : son numero imprime n'est pas celui de
+    TCGdex, seul le nom compte. Jamais sans tampon : un Dracaufeu 4/102 sans tampon reste
+    celui du Set de Base."""
+    return stamp is not None and _set_id(card_id) in _REPRINT_SETS
 
 
 def _set_size(card: dict[str, Any]) -> int | None:

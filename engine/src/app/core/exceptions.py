@@ -10,6 +10,10 @@ class CardUnreadable(Exception):
     """Aucun nom de carte n'a pu etre lu sur la photo (pas une carte, floue, mal cadree)."""
 
 
+class CardNotSupported(Exception):
+    """La photo montre une carte d'un autre jeu que Pokemon (One Piece, Magic...)."""
+
+
 class UserAlreadyExists(Exception):
     """L'email ou le pseudo choisi a l'inscription appartient deja a un autre compte."""
 

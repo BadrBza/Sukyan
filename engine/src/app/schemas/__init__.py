@@ -6,6 +6,7 @@ from app.schemas.card.card_condition import CardCondition
 from app.schemas.card.card_info import CardInfo
 from app.schemas.card.card_language import CardLanguage
 from app.schemas.card.card_price import CardPrice
+from app.schemas.card.card_stamp import CardStamp
 from app.schemas.scan.scan_input import ScanInput
 from app.schemas.scan.scan_output import ScanOutput
 from app.schemas.user.user_create import UserCreate
@@ -16,6 +17,7 @@ __all__ = [
     "CardInfo",
     "CardLanguage",
     "CardPrice",
+    "CardStamp",
     "LoginInput",
     "ScanInput",
     "ScanOutput",

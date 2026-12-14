@@ -3,7 +3,7 @@ from typing import Annotated
 from langchain.tools import tool
 from pydantic import Field
 
-from app.schemas import CardCondition, CardInfo, CardLanguage
+from app.schemas import CardCondition, CardInfo, CardLanguage, CardStamp
 from app.services.card_service import search_card
 
 
@@ -46,7 +46,15 @@ def get_card(
             description="Etat estime d'apres la photo (coins, bords, rayures), echelle Cardmarket."
         ),
     ] = CardCondition.NM,
+    stamp: Annotated[
+        CardStamp | None,
+        Field(
+            description='Tampon anniversaire : petite tete de Pikachu jaune avec "25" ou "30" en '
+            "rouge sur les joues, souvent a mi-hauteur sur le bord gauche ou droit de la carte. "
+            "null si la carte n'en a pas."
+        ),
+    ] = None,
 ) -> tuple[str, CardInfo | None]:
     """Donne le nom, l'extension et le numero d'une carte Pokemon, et son prix Cardmarket."""
-    card = search_card(name, number, condition, language)
+    card = search_card(name, number, condition, language, stamp)
     return (f"{card.name} ({card.set_name})" if card else "Aucune carte trouvee."), card
