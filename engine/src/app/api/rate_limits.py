@@ -1,7 +1,6 @@
-"""Limites de debit des routes de connexion, par adresse IP (RateLimiter d'AuthX).
-
-Elles freinent les essais de mots de passe en serie, et le cout du hachage Argon2 (64 Mio de
-memoire par essai) qu'un script pourrait multiplier. A brancher sur une route avec
+"""Limites de debit, par adresse IP (RateLimiter d'AuthX), des routes couteuses : connexion et
+inscription (essais de mots de passe en serie, hachage Argon2 de 64 Mio de memoire par essai)
+et scan (chaque scan consomme le quota Gemini). A brancher sur une route avec
 dependencies=[Depends(...)] ; au-dela de la limite, AuthX leve RateLimitExceeded, que
 api/exception_handlers.py traduit en 429.
 
@@ -22,3 +21,6 @@ register_limit = RateLimiter(max_requests=5, window=10 * MINUTE)
 # Renouvellement des jetons : le front ne le demande que sur un 401, une fois pour tous les
 # onglets ; 30 par minute laisse une large marge.
 refresh_limit = RateLimiter(max_requests=30, window=MINUTE)
+# Scan : 10 par minute. Chaque scan est un appel a Gemini, dont le quota est limite (offre
+# gratuite : 15 par minute et 500 par jour pour tout le site).
+scan_limit = RateLimiter(max_requests=10, window=MINUTE)

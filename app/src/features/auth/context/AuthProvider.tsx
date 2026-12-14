@@ -20,7 +20,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthState>(
     () => ({
       user,
-      isLoading,
       isAnonymous: !isLoading && !user,
       login: async (input) => setUser(await authApi.login(input)),
       register: async (input) => setUser(await authApi.register(input)),

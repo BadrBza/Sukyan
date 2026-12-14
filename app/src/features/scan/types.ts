@@ -1,6 +1,6 @@
 // Miroir de engine/src/app/schemas/ : a mettre a jour si un schema Python change.
 
-// Etat d'une carte, echelle Cardmarket (engine/src/app/schemas/card_condition.py).
+// Etat d'une carte, echelle Cardmarket (engine/src/app/schemas/card/card_condition.py).
 export type CardCondition = 'MT' | 'NM' | 'EX' | 'GD' | 'LP' | 'PL' | 'PO'
 
 // Prix Cardmarket en euros (card_price.py). estimated_for_condition = tendance x coefficient
@@ -25,7 +25,6 @@ export interface CardInfo {
 
 // Reponse de POST /api/v1/model/scan.
 export interface ScanOutput {
-  answer: string
   card: CardInfo | null // null si la carte n'a pas ete trouvee
 }
 

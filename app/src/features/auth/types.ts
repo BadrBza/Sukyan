@@ -25,8 +25,7 @@ export interface RegisterInput {
 
 // Ce que le contexte de session donne aux composants (voir useAuth).
 export interface AuthState {
-  user: User | null // null : personne n'est connecte
-  isLoading: boolean // vrai tant qu'on ne sait pas encore si quelqu'un est connecte
+  user: User | null // null : personne n'est connecte (ou session en cours de chargement)
   isAnonymous: boolean // sur que personne n'est connecte (chargement fini, pas de compte)
   login: (input: LoginInput) => Promise<void>
   register: (input: RegisterInput) => Promise<void>

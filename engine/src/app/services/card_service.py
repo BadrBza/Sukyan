@@ -16,17 +16,19 @@ CONDITION_FACTORS: dict[CardCondition, float] = {
 }
 
 
-def search_cards(
+def search_card(
     name: str, number: str | None, condition: CardCondition, language: CardLanguage
-) -> list[CardInfo]:
+) -> CardInfo | None:
     """Cherche une carte Pokemon dans sa langue et renvoie ses infos avec un prix estime pour
-    son etat.
+    son etat ; None si introuvable. Si rien ne correspond au numero (souvent mal lu sur la
+    photo), cherche par le nom seul.
 
     Leve CardSourceUnavailable si la source des cartes est injoignable.
     """
-    return [
-        _with_estimate(card, condition) for card in card_repo.find_cards(name, number, language)
-    ]
+    card = card_repo.find_card(name, number, language)
+    if card is None and number:
+        card = card_repo.find_card(name, None, language)
+    return _with_estimate(card, condition) if card else None
 
 
 def _with_estimate(card: CardInfo, condition: CardCondition) -> CardInfo:

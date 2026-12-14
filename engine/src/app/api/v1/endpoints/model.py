@@ -1,7 +1,8 @@
 from typing import Annotated
 
-from fastapi import APIRouter, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, UploadFile, status
 
+from app.api.rate_limits import scan_limit
 from app.api.uploads import MULTIPART_OVERHEAD, read_upload
 from app.schemas import ScanInput, ScanOutput
 from app.services import scan_service
@@ -20,6 +21,7 @@ MAX_SCAN_BODY_SIZE = MAX_IMAGE_SIZE + MULTIPART_OVERHEAD
     max_body_size=MAX_SCAN_BODY_SIZE,
     # Un seul fichier, aucun autre champ.
     form_limits={"max_files": 1, "max_fields": 0},
+    dependencies=[Depends(scan_limit)],
 )
 def scan(
     image: Annotated[UploadFile, File(description=f"Photo de la carte ({FORMATS_LABEL}).")],

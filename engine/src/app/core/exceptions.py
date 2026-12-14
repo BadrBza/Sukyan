@@ -10,10 +10,6 @@ class CardUnreadable(Exception):
     """Aucun nom de carte n'a pu etre lu sur la photo (pas une carte, floue, mal cadree)."""
 
 
-class ModelNoAnswer(Exception):
-    """Le LLM a repondu, mais sans reponse exploitable (boucle d'appels de tools, JSON invalide)."""
-
-
 class UserAlreadyExists(Exception):
     """L'email ou le pseudo choisi a l'inscription appartient deja a un autre compte."""
 

@@ -1,46 +1,52 @@
-import logging
 from typing import Annotated
 
 from langchain.tools import tool
-from pydantic import Field, TypeAdapter
+from pydantic import Field
 
-from app.core.exceptions import CardSourceUnavailable
 from app.schemas import CardCondition, CardInfo, CardLanguage
-from app.services.card_service import search_cards
-
-logger = logging.getLogger(__name__)
-
-# Format JSON des cartes renvoyees au LLM (relu par llm/runner.py pour en extraire la carte).
-CARDS_JSON = TypeAdapter(list[CardInfo])
+from app.services.card_service import search_card
 
 
-@tool
+# Les arguments sont la lecture de la photo : le modele les remplit en lisant la carte, et
+# chaque description lui dit ou regarder. return_direct : l'agent s'arrete des que le tool a
+# repondu (un seul appel au LLM par scan), aucun modele ne lit donc le texte renvoye.
+# content_and_artifact : la carte trouvee (CardInfo ou None) est renvoyee telle quelle dans
+# ToolMessage.artifact, pour llm/runner.py.
+# CardSourceUnavailable (TCGdex injoignable) n'est pas attrapee : elle remonte jusqu'a la route.
+@tool(return_direct=True, response_format="content_and_artifact")
 def get_card(
     name: Annotated[
         str,
         Field(
             min_length=1,
-            description="Nom de la carte exactement tel qu'imprime, dans sa langue.",
+            description="EN HAUT de la carte : nom imprime, recopie caractere par caractere dans "
+            'la langue de la carte (ex "Mewtwo-ex de la Team Rocket", "Charizard ex", '
+            '"リザードンex", "皮卡丘ex"), JAMAIS traduit. Avec sa mention s\'il y en a une (ex, V, '
+            "VMAX, GX, obscur...). Pour une carte Dresseur ou Energie, son nom.",
         ),
     ],
     number: Annotated[
-        str | None, Field(description='Numero imprime en bas de la carte, ex "4/102".')
+        str | None,
+        Field(
+            description='EN BAS de la carte : numero imprime, ex "4/102" ou "033/198". '
+            "null si illisible."
+        ),
     ] = None,
-    condition: Annotated[
-        CardCondition, Field(description="Etat de la carte, echelle Cardmarket.")
-    ] = CardCondition.NM,
     language: Annotated[
-        CardLanguage, Field(description="Langue imprimee sur la carte.")
+        CardLanguage,
+        Field(
+            description="Langue du texte imprime : fr (francais), en (anglais), ja (japonais : "
+            "hiragana et katakana, ex リザードン), zh-cn (chinois simplifie : sinogrammes seuls, "
+            "sans kana)."
+        ),
     ] = CardLanguage.FR,
-) -> str:
-    """Donne le nom, l'extension et le numero d'une carte Pokemon, et son prix Cardmarket.
-
-    Renvoie une liste JSON de cartes ; vide si aucune ne correspond. Le champ
-    price.estimated_for_condition est une estimation selon l'etat : presente-le comme tel.
-    """
-    try:
-        cards = search_cards(name, number, condition, language)
-    except CardSourceUnavailable as e:
-        logger.warning("%s", e)
-        return "Service de cartes indisponible pour le moment."
-    return CARDS_JSON.dump_json(cards, exclude_none=True).decode()
+    condition: Annotated[
+        CardCondition,
+        Field(
+            description="Etat estime d'apres la photo (coins, bords, rayures), echelle Cardmarket."
+        ),
+    ] = CardCondition.NM,
+) -> tuple[str, CardInfo | None]:
+    """Donne le nom, l'extension et le numero d'une carte Pokemon, et son prix Cardmarket."""
+    card = search_card(name, number, condition, language)
+    return (f"{card.name} ({card.set_name})" if card else "Aucune carte trouvee."), card

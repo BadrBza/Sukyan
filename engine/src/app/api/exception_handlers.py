@@ -11,26 +11,24 @@ from fastapi.responses import JSONResponse
 from app.api.rate_limits import MINUTE
 from app.core.exceptions import (
     AvatarStorageUnavailable,
+    CardSourceUnavailable,
     CardUnreadable,
     InvalidCredentials,
     InvalidImage,
-    ModelNoAnswer,
     ModelUnavailable,
     NotAuthenticated,
     UserAlreadyExists,
 )
 
 # Code HTTP de chaque erreur metier ; la reponse porte le message de l'exception.
-# CardSourceUnavailable n'y est pas : le tool get_card l'attrape et le dit au LLM, elle
-# n'arrive jamais jusqu'a une route.
 STATUS_CODES: dict[type[Exception], int] = {
     InvalidImage: status.HTTP_400_BAD_REQUEST,
     InvalidCredentials: status.HTTP_401_UNAUTHORIZED,
     NotAuthenticated: status.HTTP_401_UNAUTHORIZED,
     UserAlreadyExists: status.HTTP_409_CONFLICT,
     CardUnreadable: status.HTTP_422_UNPROCESSABLE_CONTENT,
-    ModelNoAnswer: status.HTTP_502_BAD_GATEWAY,
     ModelUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
+    CardSourceUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
     AvatarStorageUnavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 

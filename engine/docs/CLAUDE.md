@@ -34,8 +34,8 @@
 ## LLM (src/app/llm/)
 - LangChain 1.x (`create_agent`) + Gemini (`ChatGoogleGenerativeAI`), modele choisi par GEMINI_MODEL.
 - Prompt system : llm/prompt_system/system.py (constante SYSTEM_PROMPT, le texte entre les triples guillemets).
-- Tools : un tool = un fichier dans llm/tools/ avec son schema d'entree Pydantic (`args_schema`, un `Field(description=...)` par argument), une fonction typee et un docstring ; puis une ligne dans `TOOLS` (llm/tools/__init__.py).
-- Sorties du modele structurees dans schemas/ : CardReading (lecture de la photo, card_reader) et AgentAnswer (reponse de l'agent qui cherche la carte, schemas/scan/agent_answer.py), imposees via `response_format` de create_agent et validees par LangChain. Chaque `Field(description=...)` est lu par le modele.
+- Tools : un tool = un fichier dans llm/tools/ avec une fonction typee (chaque argument en `Annotated[type, Field(description=...)]`) et un docstring ; puis une ligne dans `TOOLS` (llm/tools/__init__.py).
+- Scan en un seul appel au LLM : l'agent (llm/agent.py) recoit la photo et appelle get_card avec ce qu'il lit. Entree structuree = les arguments types de get_card (nom, numero, langue, etat), valides par Pydantic ; chaque `Field(description=...)` est lu par le modele et lui dit ou regarder sur la carte. get_card est `return_direct` (l'agent s'arrete des qu'il a repondu) et `content_and_artifact` : runner.py lit la carte trouvee (`CardInfo | None`) dans `ToolMessage.artifact` (sortie structuree), puis le service renvoie ScanOutput. Pas d'appel de get_card = carte illisible (CardUnreadable, 422). La relance sans le numero est faite par card_service, pas par le LLM.
 - Pas de route de question libre au LLM (l'ancienne /model/chat a ete supprimee : ouverte a tous, elle consommait le quota Gemini sans servir au front).
 
 ## Etat actuel
