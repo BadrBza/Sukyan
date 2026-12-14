@@ -9,7 +9,15 @@ import type { ScanFormProps } from '../types'
 
 // Choix de la photo (clic, glisser-deposer ou appareil photo sur mobile), apercu,
 // bouton d'analyse et message d'erreur.
-export function ScanForm({ preview, isSending, error, onImageChange, onSubmit }: ScanFormProps) {
+export function ScanForm({
+  preview,
+  previewAlt,
+  onPreviewError,
+  isSending,
+  error,
+  onImageChange,
+  onSubmit,
+}: ScanFormProps) {
   const galleryRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -52,7 +60,8 @@ export function ScanForm({ preview, isSending, error, onImageChange, onSubmit }:
           <div className="relative overflow-hidden rounded-lg">
             <img
               src={preview}
-              alt="Carte choisie"
+              alt={previewAlt}
+              onError={onPreviewError}
               className={`max-h-80 transition sm:max-h-96 ${isSending ? 'opacity-60' : ''}`}
             />
             {isSending && (
@@ -94,18 +103,17 @@ export function ScanForm({ preview, isSending, error, onImageChange, onSubmit }:
         disabled={isSending}
       />
 
-      {/* Sans photo, sur mobile : l'appareil photo directement, ou la galerie. */}
+      {/* Sans photo, sur mobile : l'appareil photo directement (la zone au-dessus ouvre la
+          galerie). */}
       {!preview && (
-        <div className="grid grid-cols-2 gap-3 sm:hidden">
-          <button type="button" onClick={openCamera} className={`${BUTTON} ${SECONDARY}`}>
-            <CameraIcon />
-            Appareil photo
-          </button>
-          <button type="button" onClick={openGallery} className={`${BUTTON} ${SECONDARY}`}>
-            <ImageIcon />
-            Galerie
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={openCamera}
+          className={`${BUTTON} ${SECONDARY} w-full sm:hidden`}
+        >
+          <CameraIcon />
+          Appareil photo
+        </button>
       )}
 
       <div className="flex gap-3">
@@ -168,23 +176,6 @@ function CameraIcon() {
         d="M4 8a2 2 0 0 1 2-2h1.5l1.5-2h6l1.5 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
       />
       <circle cx="12" cy="12.5" r="3.5" />
-    </svg>
-  )
-}
-
-function ImageIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-4"
-      aria-hidden="true"
-    >
-      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-      <circle cx="9" cy="10" r="1.5" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="m20.5 16-5-5-9 8.5" />
     </svg>
   )
 }

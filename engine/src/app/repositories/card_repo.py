@@ -37,14 +37,13 @@ def find_cards(name: str, number: str | None, language: CardLanguage) -> list[Ca
 def _fetch_cards(name: str, number: str | None, language: CardLanguage) -> list[dict[str, Any]]:
     """Detail TCGdex brut des cartes trouvees (5 au plus)."""
     card_number, set_size = _split_number(number)
-    base_url = f"{get_settings().tcgdex_api_url.rstrip('/')}/{language}"
 
-    with httpx.Client(base_url=base_url, timeout=10) as http:
+    with httpx.Client(base_url=get_settings().tcgdex_api_url.rstrip("/"), timeout=10) as http:
         # TCGdex compare le nom au caractere pres ("Pikachu ex" ne trouve pas "Pikachu-ex") :
         # on cherche large avec un seul mot, puis on compare les noms normalises ici.
         word = _search_word(name)
         step = time.perf_counter()
-        results = _get(http, "/cards", name=word)
+        results = _get(http, f"/{language}/cards", name=word)
         print(
             f'[tcgdex] recherche "{word}" ({language}) : '
             f"{time.perf_counter() - step:.2f} s, {len(results)} resultats"
@@ -54,12 +53,25 @@ def _fetch_cards(name: str, number: str | None, language: CardLanguage) -> list[
             # Filtre fait ici : celui de TCGdex n'est pas exact ("4" trouve aussi 14 et 40).
             results = [c for c in results if _strip_zeros(c["localId"]) == card_number]
         step = time.perf_counter()
-        cards = [_get(http, f"/cards/{c['id']}") for c in results[:MAX_CARDS]]
+        cards = [_get(http, f"/{language}/cards/{c['id']}") for c in results[:MAX_CARDS]]
         print(f"[tcgdex] detail de {len(cards)} carte(s) : {time.perf_counter() - step:.2f} s")
 
-    if set_size:
-        cards = [c for c in cards if c["set"].get("cardCount", {}).get("official") == set_size]
+        if set_size:
+            cards = [c for c in cards if c["set"].get("cardCount", {}).get("official") == set_size]
+        if language == CardLanguage.FR:
+            for card in cards:
+                card["image"] = card.get("image") or _english_image(http, card["id"])
     return cards
+
+
+def _english_image(http: httpx.Client, card_id: str) -> str | None:
+    """Image anglaise d'une carte francaise qui n'a pas la sienne (17 % des cartes FR) : les deux
+    langues partagent les memes identifiants ("swsh7-215"). None si la carte n'existe pas en
+    anglais ou n'y a pas d'image non plus."""
+    response = http.get(f"/en/cards/{card_id}")
+    if response.status_code == httpx.codes.NOT_FOUND:
+        return None
+    return response.raise_for_status().json().get("image")
 
 
 def _get(http: httpx.Client, path: str, **params: str) -> Any:
@@ -74,6 +86,7 @@ def _to_card_info(card: dict[str, Any]) -> CardInfo:
         name=card["name"],
         set_name=card_set["name"],
         number=f"{card['localId']}/{total}" if total else card["localId"],
+        image_url=f"{card['image']}/high.webp" if card.get("image") else None,
         price=_to_price(card),
     )
 

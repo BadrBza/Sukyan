@@ -11,4 +11,9 @@ class CardInfo:
     name: str
     set_name: str
     number: str = Field(description='Numero imprime sur la carte, ex "4/102"')
+    image_url: str | None = Field(
+        default=None,
+        description="Image officielle (TCGdex), en anglais si la carte francaise n'en a pas ; "
+        "null si aucune.",
+    )
     price: CardPrice | None = None

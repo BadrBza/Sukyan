@@ -19,6 +19,7 @@ export interface CardInfo {
   name: string
   set_name: string
   number: string
+  image_url: string | null // image officielle TCGdex (en anglais si la carte FR n'en a pas)
   price: CardPrice | null
 }
 
@@ -31,7 +32,9 @@ export interface ScanOutput {
 // Props des composants de la feature.
 
 export interface ScanFormProps {
-  preview: string | null // URL locale de l'apercu, null tant qu'aucune image n'est choisie
+  preview: string | null // image affichee : officielle apres un scan reussi, sinon la photo
+  previewAlt: string
+  onPreviewError: () => void // l'image officielle ne charge pas : on revient a la photo
   isSending: boolean
   error: string | null // message affiche sous le bouton (fichier refuse ou echec du scan)
   onImageChange: (image: File | null) => void

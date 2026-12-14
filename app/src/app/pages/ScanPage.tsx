@@ -24,6 +24,8 @@ export function ScanPage() {
       <div className={`mt-6 grid items-start gap-6 sm:mt-8 ${hasResult ? 'lg:grid-cols-2' : ''}`}>
         <ScanForm
           preview={scan.preview}
+          previewAlt={scan.previewAlt}
+          onPreviewError={scan.handlePreviewError}
           isSending={scan.isSending}
           error={scan.error}
           onImageChange={scan.selectImage}
