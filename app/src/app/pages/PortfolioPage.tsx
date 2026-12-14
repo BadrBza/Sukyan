@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router'
-import { useAuth } from '../../features/auth/hooks/useAuth'
+import { Link } from 'react-router'
 import { CardPreview } from '../../features/portfolio/components/CardPreview'
 import { PortfolioCardItem } from '../../features/portfolio/components/PortfolioCardItem'
 import { PortfolioFilters } from '../../features/portfolio/components/PortfolioFilters'
@@ -9,22 +8,15 @@ import { usePortfolio } from '../../features/portfolio/hooks/usePortfolio'
 import { countByRange, filterByPrice, sortCards } from '../../features/portfolio/lib/filters'
 import type { CardSort, PortfolioCard, PriceRangeId } from '../../features/portfolio/types'
 import { CardBackground } from '../../features/showcase/components/CardBackground'
+import { Pokeball } from '../../shared/components/Pokeball'
 import { FormAlert } from '../../shared/ui/FormAlert'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { BUTTON, PANEL, PRIMARY } from '../../shared/ui/styles'
 
-// Portfolio : reserve aux comptes connectes (sinon, page de connexion). Rien pendant le
-// chargement de la session, pour ne pas renvoyer a tort vers la connexion.
+// Portfolio (comptes connectes, voir RequireAuth) : les cartes ajoutees apres un scan, leur valeur
+// totale en tete, puis la grille, filtrable par tranche de prix et triable. Un clic sur une carte
+// ouvre son apercu 3D.
 export function PortfolioPage() {
-  const { user, isAnonymous } = useAuth()
-  if (isAnonymous) return <Navigate to="/connexion" replace />
-  if (!user) return null
-  return <PortfolioContent />
-}
-
-// Les cartes ajoutees apres un scan : leur valeur totale en tete, puis la grille, filtrable par
-// tranche de prix et triable. Un clic sur une carte ouvre son apercu 3D.
-function PortfolioContent() {
   const { portfolio, error, isLoading, remove } = usePortfolio()
   const [range, setRange] = useState<PriceRangeId>('all')
   const [sort, setSort] = useState<CardSort>('recent')
@@ -49,7 +41,9 @@ function PortfolioContent() {
             <p className="text-sm text-zinc-600">
               Ton portfolio est vide. Scanne une carte, puis ajoute-la depuis le résultat.
             </p>
-            <Link to="/scan" className={`${BUTTON} ${PRIMARY} hover:bg-(--brand-navy)`}>
+            {/* Pokeball devant le texte, qui penche au survol comme avant un lancer. */}
+            <Link to="/scan" className={`group ${BUTTON} ${PRIMARY} hover:bg-(--brand-navy)`}>
+              <Pokeball className="size-6 transition-transform group-hover:-rotate-20 motion-reduce:transition-none" />
               Scanner une carte
             </Link>
           </div>

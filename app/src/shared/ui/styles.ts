@@ -13,6 +13,10 @@ export const SECONDARY =
 // Bouton secondaire sur fond bleu nuit (bloc de la valeur totale, apercu 3D). Survol sans
 // enabled: : il sert aussi sur des liens.
 export const SECONDARY_ON_DARK = 'text-white ring-1 ring-white/40 ring-inset hover:bg-white/10'
+// Gros bouton des pages de presentation (accueil, Commencer), plus grand que ceux des
+// formulaires. A completer par sa couleur (bleu de la marque ou SECONDARY_ON_DARK).
+export const HERO_BUTTON =
+  'inline-flex h-12 items-center justify-center rounded-xl px-6 font-semibold transition'
 
 // Champ de saisie et son libelle.
 export const INPUT =

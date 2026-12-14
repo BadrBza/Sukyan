@@ -4,28 +4,14 @@ import { Pokeball } from '../../../shared/components/Pokeball'
 import { useSubmit } from '../../../shared/hooks/useSubmit'
 import { FormAlert } from '../../../shared/ui/FormAlert'
 import { SubmitButton } from '../../../shared/ui/SubmitButton'
-import { useAuth } from '../../auth/hooks/useAuth'
 import { addCard } from '../api/portfolio'
 import type { AddToPortfolioProps } from '../types'
 
-// Sous le resultat d'un scan : ajoute la carte trouvee au portfolio (compte connecte), ou
-// invite a se connecter. Une fois ajoutee, un message facon Pokemon et un lien vers le portfolio.
+// Sous le resultat d'un scan (page reservee aux comptes connectes) : ajoute la carte trouvee au
+// portfolio. Une fois ajoutee, un message facon Pokemon et un lien vers le portfolio.
 export function AddToPortfolio({ card }: AddToPortfolioProps) {
-  const { user, isAnonymous } = useAuth()
   const { run, isSending, error } = useSubmit()
   const [isAdded, setIsAdded] = useState(false)
-
-  if (isAnonymous) {
-    return (
-      <p className="text-center text-sm text-zinc-600">
-        <Link to="/connexion" className="font-semibold text-(--brand-blue) hover:underline">
-          Connecte-toi
-        </Link>{' '}
-        pour l'ajouter à ton portfolio.
-      </p>
-    )
-  }
-  if (!user) return null // session en cours de chargement
 
   if (isAdded) {
     // DA Pokemon : boite de dialogue des jeux (bord noir epais, ombre pleine) et Pokeball qui

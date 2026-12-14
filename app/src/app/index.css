@@ -11,7 +11,7 @@
   --brand-navy: #003a70; /* titres et texte, survol des boutons */
   --brand-navy-dark: #0a1e3c; /* footer, bloc du prix, voile sur le fond anime */
   --font-display: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
-  /* Seule exception rouge : la DA Pokemon du message d'ajout au portfolio (Pokeball, texte). */
+  /* Seule exception rouge : la DA Pokemon (Pokeball, texte du message d'ajout au portfolio). */
   --pokeball-red: #cc1414; /* rouge de la Pokeball, assez fonce pour du texte sur blanc */
   --pokeball-ink: #111111; /* trait noir de la Pokeball */
 }
@@ -49,8 +49,8 @@
   }
 }
 
-/* Pokeball du message d'ajout au portfolio : elle tombe, tremble trois fois sur sa base, puis
-   s'immobilise, comme une capture reussie dans les jeux. */
+/* Pokeball (message d'ajout au portfolio, page Commencer) : elle tombe, tremble trois fois
+   sur sa base, puis s'immobilise, comme une capture reussie dans les jeux. */
 @keyframes pokeball-catch {
   0% {
     opacity: 0;

@@ -4,6 +4,9 @@ import { UserMenu } from '../features/auth/components/UserMenu'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { LogoMark } from '../shared/components/Logo'
 
+// Pages des visiteurs posees sur le fond de cartes sombre (CardBackground variant="hero").
+const DARK_PAGES = ['/', '/commencer']
+
 // Barre du haut, commune a toutes les pages : le logo a gauche (lien vers l'accueil), et a
 // droite le profil (connecte) ou le lien "Me connecter". La navigation des comptes connectes
 // est dans la sidebar. Fond transparent et flou : elle se fond dans le fond de la page. Pendant
@@ -11,8 +14,9 @@ import { LogoMark } from '../shared/components/Logo'
 // profil).
 export function Navbar() {
   const { user, isAnonymous } = useAuth()
-  // Seule page au fond sombre (voile bleu nuit) : l'accueil des visiteurs. Texte blanc dessus.
-  const onDark = useLocation().pathname === '/' && isAnonymous
+  const { pathname } = useLocation()
+  // Pages au fond sombre (voile bleu nuit) : l'accueil des visiteurs et Commencer. Texte blanc.
+  const onDark = DARK_PAGES.includes(pathname) && isAnonymous
 
   return (
     <header
