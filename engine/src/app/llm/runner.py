@@ -2,6 +2,7 @@
 des types simples et ne voient jamais LangChain."""
 
 import base64
+import html
 import logging
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -43,7 +44,9 @@ def search_card(reading: CardReading) -> tuple[str, CardInfo | None]:
     message = {"role": "user", "content": describe_reading(reading)}
     with _llm_errors():
         result = agent.invoke({"messages": [message]})
-    return result["structured_response"].answer, _found_card(result["messages"])
+    # Le modele ecrit parfois les accents en code HTML ("&eacute;") malgre la consigne : decode.
+    answer = html.unescape(result["structured_response"].answer)
+    return answer, _found_card(result["messages"])
 
 
 def _found_card(messages: list[AnyMessage]) -> CardInfo | None:

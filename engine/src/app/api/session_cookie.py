@@ -5,9 +5,6 @@ from fastapi import Response
 
 from app.core.security import ACCESS_TOKEN_TTL, REFRESH_TOKEN_TTL, SessionTokens, auth
 
-# Ancien cookie (un seul jeton de 7 jours) : efface a la deconnexion s'il traine encore.
-_LEGACY_COOKIE = "sukyan_session"
-
 
 def set_session_cookies(response: Response, tokens: SessionTokens) -> None:
     """Pose les deux cookies. Chaque cookie disparait du navigateur en meme temps que son
@@ -20,4 +17,3 @@ def set_session_cookies(response: Response, tokens: SessionTokens) -> None:
 
 def clear_session_cookies(response: Response) -> None:
     auth.unset_cookies(response)
-    response.delete_cookie(_LEGACY_COOKIE, httponly=True, samesite="lax")

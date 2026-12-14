@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from app.repositories import card_repo
-from app.schemas import CardCondition, CardInfo
+from app.schemas import CardCondition, CardInfo, CardLanguage
 
 # Coefficient applique au prix tendance pour estimer le prix selon l'etat.
 # Ordres de grandeur fixes par nous : le guide des prix Cardmarket ne distingue pas les etats.
@@ -17,13 +17,16 @@ CONDITION_FACTORS: dict[CardCondition, float] = {
 
 
 def search_cards(
-    name: str, number: str | None = None, condition: CardCondition = CardCondition.NM
+    name: str, number: str | None, condition: CardCondition, language: CardLanguage
 ) -> list[CardInfo]:
-    """Cherche une carte Pokemon et renvoie ses infos avec un prix estime pour son etat.
+    """Cherche une carte Pokemon dans sa langue et renvoie ses infos avec un prix estime pour
+    son etat.
 
     Leve CardSourceUnavailable si la source des cartes est injoignable.
     """
-    return [_with_estimate(card, condition) for card in card_repo.find_cards(name, number)]
+    return [
+        _with_estimate(card, condition) for card in card_repo.find_cards(name, number, language)
+    ]
 
 
 def _with_estimate(card: CardInfo, condition: CardCondition) -> CardInfo:

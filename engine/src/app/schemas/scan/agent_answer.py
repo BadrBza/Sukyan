@@ -9,4 +9,6 @@ from pydantic.dataclasses import dataclass
 class AgentAnswer:
     """Reponse de l'assistant."""
 
-    answer: str = Field(description="La reponse a la question, en francais, claire et concise.")
+    answer: str = Field(
+        description="En francais, 2 phrases au plus : nom, extension et prix estime selon l'etat."
+    )

@@ -9,11 +9,8 @@ class CardPrice:
     """Prix Cardmarket en euros (guide des prix, tous etats confondus)."""
 
     trend: float | None
-    average: float | None
     low: float | None
-    average_7_days: float | None
     average_30_days: float | None
-    updated: str | None
     condition: CardCondition | None = None
     estimated_for_condition: float | None = Field(
         default=None,

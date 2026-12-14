@@ -19,7 +19,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
     google_api_key: SecretStr
     gemini_model: str
-    # API TCGdex (cartes Pokemon et prix Cardmarket), langue incluse dans l'URL.
+    # API TCGdex (cartes Pokemon et prix Cardmarket), SANS la langue : le code est ajoute a
+    # chaque recherche selon la langue de la carte (fr, en, ja, zh-cn).
     tcgdex_api_url: str
     # Compte Cloudinary ou sont stockees les photos de profil (secret : contient la cle d'API).
     cloudinary_url: SecretStr

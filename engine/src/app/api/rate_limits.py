@@ -22,5 +22,3 @@ register_limit = RateLimiter(max_requests=5, window=10 * MINUTE)
 # Renouvellement des jetons : le front ne le demande que sur un 401, une fois pour tous les
 # onglets ; 30 par minute laisse une large marge.
 refresh_limit = RateLimiter(max_requests=30, window=MINUTE)
-
-LIMITERS = (login_limit, register_limit, refresh_limit)

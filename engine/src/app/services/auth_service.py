@@ -74,7 +74,7 @@ def refresh(jti: str | None, user_id: str) -> SessionTokens | None:
         if token is None or token.revoked_at is not None or str(token.user_id) != user_id:
             raise NotAuthenticated()
         if token.used_at is not None:
-            if now - _aware(token.used_at) <= REUSE_GRACE:
+            if now - token.used_at <= REUSE_GRACE:
                 return None
             refresh_token_repo.revoke_family(session, token.family_id, now)
             session.commit()
@@ -123,8 +123,3 @@ def _issue_tokens(session: Session, user_id: int, family_id: str) -> SessionToke
         expires_at=datetime.now(UTC) + REFRESH_TOKEN_TTL,
     )
     return create_session_tokens(user_id, jti)
-
-
-def _aware(moment: datetime) -> datetime:
-    """Date avec fuseau (PostgreSQL en renvoie ; SQLite, utilise pour les tests, non)."""
-    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)

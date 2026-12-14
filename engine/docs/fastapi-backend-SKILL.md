@@ -78,7 +78,9 @@ Les services lèvent des exceptions métier typées. Les mapper vers des répons
 
 ```python
 class UserNotFound(Exception):
-    def __init__(self, user_id: int): self.user_id = user_id
+    def __init__(self, user_id: int):
+        self.user_id = user_id
+
 
 @app.exception_handler(UserNotFound)
 async def _(request, exc):
