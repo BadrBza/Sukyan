@@ -1,3 +1,4 @@
+import { formatPrice } from '../../../shared/lib/price'
 import type { PriceCardProps } from '../types'
 
 // Le prix, donnee principale du scan : en grand, en tete du resultat.
@@ -17,12 +18,7 @@ export function PriceCard({ card }: PriceCardProps) {
     )
   }
 
-  const format = (value: number | null) =>
-    value == null
-      ? '—'
-      : new Intl.NumberFormat('fr-FR', { style: 'currency', currency: price.currency }).format(
-          value,
-        )
+  const format = (value: number | null) => formatPrice(value, price.currency)
   const marketPrices = [
     { label: 'Tendance', value: price.trend },
     { label: 'Moy. 30 j', value: price.average_30_days },

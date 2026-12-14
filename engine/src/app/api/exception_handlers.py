@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from app.api.rate_limits import MINUTE
 from app.core.exceptions import (
     AvatarStorageUnavailable,
+    CardNotFound,
     CardNotSupported,
     CardSourceUnavailable,
     CardUnreadable,
@@ -18,6 +19,7 @@ from app.core.exceptions import (
     InvalidImage,
     ModelUnavailable,
     NotAuthenticated,
+    PortfolioCardNotFound,
     UserAlreadyExists,
 )
 
@@ -26,6 +28,8 @@ STATUS_CODES: dict[type[Exception], int] = {
     InvalidImage: status.HTTP_400_BAD_REQUEST,
     InvalidCredentials: status.HTTP_401_UNAUTHORIZED,
     NotAuthenticated: status.HTTP_401_UNAUTHORIZED,
+    CardNotFound: status.HTTP_404_NOT_FOUND,
+    PortfolioCardNotFound: status.HTTP_404_NOT_FOUND,
     UserAlreadyExists: status.HTTP_409_CONFLICT,
     CardUnreadable: status.HTTP_422_UNPROCESSABLE_CONTENT,
     CardNotSupported: status.HTTP_422_UNPROCESSABLE_CONTENT,

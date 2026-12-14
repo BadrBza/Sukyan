@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 // Miroir de engine/src/app/schemas/ : a mettre a jour si un schema Python change.
 
 // Etat d'une carte, echelle Cardmarket (engine/src/app/schemas/card/card_condition.py).
@@ -14,8 +16,14 @@ export interface CardPrice {
   currency: string
 }
 
-// Carte trouvee dans TCGdex (card_info.py) : seulement ce que le resultat affiche.
+// Langue imprimee sur la carte, code TCGdex (card_language.py).
+export type CardLanguage = 'fr' | 'en' | 'ja' | 'zh-cn'
+
+// Carte trouvee dans TCGdex (card_info.py) : ce que le resultat affiche, et de quoi la
+// retrouver (id et langue, envoyes pour l'ajouter au portfolio).
 export interface CardInfo {
+  id: string // identifiant TCGdex, ex "cel25cc-CC002"
+  language: CardLanguage
   name: string
   set_name: string
   number: string
@@ -46,4 +54,5 @@ export interface PriceCardProps {
 
 export interface ScanResultProps {
   result: ScanOutput // la carte de resultat n'est affichee que quand un resultat existe
+  children?: ReactNode // actions sous le prix (ajout au portfolio)
 }

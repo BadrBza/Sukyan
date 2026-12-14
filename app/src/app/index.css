@@ -11,6 +11,9 @@
   --brand-navy: #003a70; /* titres et texte, survol des boutons */
   --brand-navy-dark: #0a1e3c; /* footer, bloc du prix, voile sur le fond anime */
   --font-display: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Seule exception rouge : la DA Pokemon du message d'ajout au portfolio (Pokeball, texte). */
+  --pokeball-red: #cc1414; /* rouge de la Pokeball, assez fonce pour du texte sur blanc */
+  --pokeball-ink: #111111; /* trait noir de la Pokeball */
 }
 
 /* Defilement du fond anime (features/showcase) : la rangee contient sa liste de cartes deux
@@ -44,4 +47,53 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Pokeball du message d'ajout au portfolio : elle tombe, tremble trois fois sur sa base, puis
+   s'immobilise, comme une capture reussie dans les jeux. */
+@keyframes pokeball-catch {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  26% {
+    transform: rotate(-16deg);
+  }
+  38% {
+    transform: rotate(12deg);
+  }
+  48% {
+    transform: rotate(0);
+  }
+  58% {
+    transform: rotate(-12deg);
+  }
+  68% {
+    transform: rotate(9deg);
+  }
+  78%,
+  100% {
+    transform: rotate(0);
+  }
+}
+
+/* Apercu 3D du portfolio : la carte arrive en tournant un peu. */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotateY(-35deg) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Fenetre ouverte (<dialog>, ex. apercu 3D) : la page derriere ne defile plus. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }

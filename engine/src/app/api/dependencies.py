@@ -1,9 +1,20 @@
 """Dependances FastAPI partagees par les routes (a utiliser avec Depends)."""
 
+from typing import Annotated
+
+from authx import TokenPayload
 from authx.exceptions import AuthXException
-from fastapi import Request
+from fastapi import Depends, Request
 
 from app.core.security import auth
+
+
+def current_user_id(
+    payload: Annotated[TokenPayload, Depends(auth.access_token_required)],
+) -> int:
+    """Id du compte connecte, lu dans le jeton d'acces (cookie) ; 401 sans jeton valide, et le
+    front renouvelle alors ses jetons avant de reessayer."""
+    return int(payload.sub)
 
 
 async def optional_refresh_jti(request: Request) -> str | None:

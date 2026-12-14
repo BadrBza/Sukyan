@@ -1,3 +1,4 @@
+import { AddToPortfolio } from '../../features/portfolio/components/AddToPortfolio'
 import { CardBackground } from '../../features/showcase/components/CardBackground'
 import { ScanForm } from '../../features/scan/components/ScanForm'
 import { ScanResult } from '../../features/scan/components/ScanResult'
@@ -5,7 +6,7 @@ import { useScan } from '../../features/scan/hooks/useScan'
 import { PageHeader } from '../../shared/ui/PageHeader'
 
 // Page de scan : d'abord le formulaire seul, centre. Quand un resultat arrive, il s'affiche
-// a cote (bureau) ou dessous (mobile).
+// a cote (bureau) ou dessous (mobile), avec l'ajout au portfolio si une carte a ete trouvee.
 export function ScanPage() {
   const scan = useScan()
   const hasResult = scan.result !== null
@@ -31,7 +32,11 @@ export function ScanPage() {
           onImageChange={scan.selectImage}
           onSubmit={scan.submit}
         />
-        {scan.result && <ScanResult result={scan.result} />}
+        {scan.result && (
+          <ScanResult result={scan.result}>
+            {scan.result.card && <AddToPortfolio card={scan.result.card} />}
+          </ScanResult>
+        )}
       </div>
     </div>
   )

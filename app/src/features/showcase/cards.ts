@@ -3,7 +3,7 @@
 // (et le fond n'apparait pas).
 
 export interface ShowcaseCard {
-  game: string // pokemon, magic, yugioh, onepiece, riftbound
+  game: string // nom du dossier : pokemon pour l'instant
   src: string
 }
 

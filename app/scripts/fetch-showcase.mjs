@@ -22,84 +22,55 @@ function env(name) {
 
 const api = {
   tcgdex: env('SHOWCASE_TCGDEX_API_URL'),
-  scryfall: env('SHOWCASE_SCRYFALL_API_URL'),
-  ygoprodeck: env('SHOWCASE_YGOPRODECK_API_URL'),
-  optcg: env('SHOWCASE_OPTCG_API_URL'),
-  riftcodex: env('SHOWCASE_RIFTCODEX_API_URL'),
 }
 
-// Chaque carte : un id (nom du fichier) et la fonction qui trouve l'URL de son image.
-// Pour chaque jeu, des cartes parmi les plus recherchees (et les plus cheres) des collectionneurs.
+// Cartes Pokemon (identifiants TCGdex, toutes avec une image en francais) : toutes les epoques
+// (Set de Base, Neo, EX, XY, Soleil et Lune, Epee et Bouclier, Ecarlate et Violet), tous les
+// types, des holos d'origine aux illustrations alternatives. Dans l'ordre du fond : deux
+// voisines ne se ressemblent pas (type, epoque, style).
+const POKEMON = [
+  'base1-4', // Dracaufeu, Set de Base
+  'swsh7-215', // Noctali VMAX, illustration alternative
+  'sv03.5-200', // Tortank-ex, 151
+  'neo1-9', // Lugia, Neo Genesis
+  'swsh4-188', // Pikachu VMAX arc-en-ciel
+  'sm9-165', // Ectoplasma et Mimiqui GX
+  'base1-15', // Florizarre, Set de Base
+  'sv02-203', // Magicarpe, illustration rare
+  'swsh7-218', // Rayquaza VMAX, illustration alternative
+  'neo3-7', // Ho-oh, Neo Revelation
+  'sv01-245', // Gardevoir-ex
+  'base2-11', // Ronflex, Jungle
+  'swsh8-271', // Ectoplasma VMAX, illustration alternative
+  'sv03.5-202', // Electhor-ex, 151
+  'neo2-13', // Noctali, Neo Discovery
+  'swsh7-205', // Phyllali VMAX, illustration alternative
+  'sv06-214', // Amphinobi-ex
+  'base1-10', // Mewtwo, Set de Base
+  'swsh12-186', // Lugia V, illustration alternative
+  'sv04.5-234', // Dracaufeu-ex chromatique
+  'swsh7-209', // Givrali VMAX, illustration alternative
+  'neo1-17', // Typhlosion, Neo Genesis
+  'sv02-269', // Mashynn, dresseur
+  'swsh8-269', // Mew VMAX, illustration alternative
+  'ex3-97', // Rayquaza ex, EX Dragon
+  'sv08-238', // Pikachu-ex
+  'swsh7-212', // Nymphali VMAX, illustration alternative
+  'neo4-107', // Dracaufeu brillant, Neo Destiny
+  'sv01-244', // Miraidon-ex
+  'swsh11-186', // Giratina V, illustration alternative
+  'sv03.5-198', // Florizarre-ex, 151
+  'sm11-222', // Mewtwo et Mew GX
+]
+
+// Chaque carte : un id (nom du fichier) et la fonction qui trouve l'URL de son image. Un dossier
+// par jeu (src/assets/showcase/<jeu>/) : seul Pokemon pour l'instant, comme le scan.
 const CATALOGUE = {
-  // Dracaufeu brillant, Noctali VMAX et Rayquaza VMAX (illustrations alternatives), Dracaufeu
-  // du Set de Base, Lugia de Neo Genesis.
-  pokemon: ['neo4-107', 'swsh7-215', 'swsh7-218', 'base1-4', 'neo1-9'].map((id) => ({
+  pokemon: POKEMON.map((id) => ({
     id,
-    image: async () => `${(await getJson(`${api.tcgdex}/cards/${id}`)).image}/high.webp`,
-  })),
-  // Le "Power Nine", dans l'edition Alpha (lea), la plus recherchee.
-  magic: ['Black Lotus', 'Ancestral Recall', 'Time Walk', 'Mox Sapphire', 'Timetwister'].map(
-    (name) => ({
-      id: slug(name),
-      image: async () =>
-        (await getJson(`${api.scryfall}/cards/named?exact=${encodeURIComponent(name)}&set=lea`))
-          .image_uris.normal,
-    }),
-  ),
-  yugioh: [
-    'Black Luster Soldier',
-    'Blue-Eyes White Dragon',
-    'Dark Magician Girl',
-    'Red-Eyes Black Dragon',
-    'Exodia the Forbidden One',
-  ].map((name) => ({
-    id: slug(name),
     image: async () =>
-      (await getJson(`${api.ygoprodeck}/cardinfo.php?name=${encodeURIComponent(name)}`)).data[0]
-        .card_images[0].image_url,
+      `${(await getJson(`${api.tcgdex}/cards/${encodeURIComponent(id)}`)).image}/high.webp`,
   })),
-  // Secretes rares (SEC) : Luffy Gear 5, Gol D. Roger, Zoro, Shanks, Sogeking.
-  // Les starters (ST..) sont sous /decks, les boosters (OP..) sous /sets.
-  onepiece: ['OP05-119', 'OP09-118', 'OP06-118', 'OP01-120', 'OP03-122'].map((id) => ({
-    id,
-    image: async () => {
-      const kind = id.startsWith('ST') ? 'decks' : 'sets'
-      const versions = await getJson(`${api.optcg}/${kind}/card/${id}/`)
-      // Plusieurs versions par carte (illustrations alternatives) : on garde la plus chere.
-      const price = (card) => Number(card.market_price) || 0
-      return versions.reduce((best, card) => (price(card) > price(best) ? card : best)).card_image
-    },
-  })),
-  // Les "Overnumbered" d'Origins, versions rares des champions.
-  riftbound: [
-    ['Jinx', 'ogn-301-298'],
-    ['Yasuo', 'ogn-305-298'],
-    ['Volibear', 'ogn-300-298'],
-    ['Lee Sin', 'ogn-304-298'],
-    ['Miss Fortune', 'ogn-309-298'],
-  ].map(([name, riftboundId]) => ({
-    id: riftboundId,
-    ext: '.webp',
-    image: async () => {
-      const { items } = await getJson(
-        `${api.riftcodex}/cards/name?fuzzy=${encodeURIComponent(name)}`,
-      )
-      const card = items.find((item) => item.riftbound_id === riftboundId)
-      if (!card) throw new Error(`${riftboundId} introuvable`)
-      // Les PNG d'origine font ~1 Mo : le CDN de Riot les sert en WebP de 400 px (~40 Ko).
-      const url = new URL(card.media.image_url)
-      url.searchParams.set('w', '400')
-      url.searchParams.set('fm', 'webp')
-      return url.href
-    },
-  })),
-}
-
-function slug(name) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
 }
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS))
@@ -129,7 +100,7 @@ for (const [game, cards] of Object.entries(CATALOGUE)) {
   for (const card of cards) {
     try {
       const url = await card.image()
-      const ext = card.ext ?? (extname(new URL(url).pathname) || '.jpg')
+      const ext = extname(new URL(url).pathname) || '.jpg'
       await download(url, new URL(`${card.id}${ext}`, dir))
       ok++
       console.log(`ok   ${game}/${card.id}`)

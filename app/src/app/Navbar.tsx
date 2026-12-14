@@ -4,16 +4,15 @@ import { UserMenu } from '../features/auth/components/UserMenu'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { LogoMark } from '../shared/components/Logo'
 
-// Pages au fond sombre (voile bleu nuit) : la navbar passe en texte blanc.
-const DARK_PAGES = ['/']
-
-// Barre du haut, commune a toutes les pages : le logo a gauche (lien vers l'accueil, d'ou l'on
-// lance un scan), et a droite le profil (connecte) ou le lien "Me connecter". Fond transparent
-// et flou : elle se fond dans le fond de la page. Pendant le chargement de la session : rien a
-// droite (pas de clignotement entre "Me connecter" et le profil).
+// Barre du haut, commune a toutes les pages : le logo a gauche (lien vers l'accueil), et a
+// droite le profil (connecte) ou le lien "Me connecter". La navigation des comptes connectes
+// est dans la sidebar. Fond transparent et flou : elle se fond dans le fond de la page. Pendant
+// le chargement de la session : rien a droite (pas de clignotement entre "Me connecter" et le
+// profil).
 export function Navbar() {
-  const onDark = DARK_PAGES.includes(useLocation().pathname)
   const { user, isAnonymous } = useAuth()
+  // Seule page au fond sombre (voile bleu nuit) : l'accueil des visiteurs. Texte blanc dessus.
+  const onDark = useLocation().pathname === '/' && isAnonymous
 
   return (
     <header
@@ -23,7 +22,13 @@ export function Navbar() {
           : 'border-(--brand-navy)/10 bg-white/50'
       }`}
     >
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      {/* Avec la sidebar (compte connecte, ordinateur), toute la largeur : le logo s'aligne sur
+          ses liens. */}
+      <nav
+        className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 ${
+          user ? 'lg:max-w-none' : ''
+        }`}
+      >
         <Link
           to="/"
           aria-label="Sukyan, retour à l'accueil"

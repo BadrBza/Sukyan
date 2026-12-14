@@ -1,20 +1,22 @@
 import { SHOWCASE_CARDS, type ShowcaseCard } from '../cards'
 
-// Une rangee par entree : decalage dans la liste (pour que les rangees different), duree d'un
-// tour, sens du defilement. Defilement lent, pour ne pas fatiguer les yeux. 5 rangees pour
-// couvrir aussi les ecrans hauts (mobile) ; celles qui depassent sont coupees.
+// Une rangee par entree : decalage dans la liste (part de la liste, de 0 a 1 : les rangees
+// montrent des cartes differentes), duree d'un tour, sens du defilement. Defilement lent, pour
+// ne pas fatiguer les yeux. 5 rangees pour couvrir aussi les ecrans hauts (mobile) ; celles qui
+// depassent sont coupees.
 const ROWS = [
-  { offset: 4, duration: '180s', reverse: true },
+  { offset: 0.2, duration: '180s', reverse: true },
   { offset: 0, duration: '120s', reverse: false },
-  { offset: 8, duration: '160s', reverse: true },
-  { offset: 16, duration: '140s', reverse: false },
-  { offset: 12, duration: '150s', reverse: true },
+  { offset: 0.4, duration: '160s', reverse: true },
+  { offset: 0.8, duration: '140s', reverse: false },
+  { offset: 0.6, duration: '150s', reverse: true },
 ]
 
 const VARIANTS = {
   // Accueil : cartes bien visibles, sous un voile bleu nuit qui rend le texte blanc lisible.
   hero: { layer: '', card: 'h-44 sm:h-60', veil: 'bg-(--brand-navy-dark)/75' },
-  // Scan : cartes tres discretes derriere les cadres blancs.
+  // Pages des comptes (scan, tableau de bord, portfolio) : cartes tres discretes derriere les
+  // cadres blancs.
   subtle: {
     layer: 'opacity-[0.12] blur-[1px]',
     card: 'h-40 sm:h-52',
@@ -26,7 +28,7 @@ export interface CardBackgroundProps {
   variant: keyof typeof VARIANTS
 }
 
-// Fond anime : des rangees inclinees de cartes des differents TCG qui defilent en boucle.
+// Fond anime : des rangees inclinees de cartes Pokemon qui defilent en boucle.
 // Decoratif (cache aux lecteurs d'ecran, ne capte pas les clics), immobile si le systeme
 // demande moins d'animations.
 export function CardBackground({ variant }: CardBackgroundProps) {
@@ -69,8 +71,8 @@ export function CardBackground({ variant }: CardBackgroundProps) {
   )
 }
 
-// La liste qui commence a l'index `offset` (et reprend au debut).
+// La liste qui commence a `offset` (part de la liste, de 0 a 1) et reprend au debut.
 function rotate(cards: ShowcaseCard[], offset: number): ShowcaseCard[] {
-  const start = offset % cards.length
+  const start = Math.floor(offset * cards.length)
   return [...cards.slice(start), ...cards.slice(0, start)]
 }

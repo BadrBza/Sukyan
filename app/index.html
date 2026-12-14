@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover : la barre du bas (comptes connectes, sur mobile) va jusqu'au bord et
+         s'ecarte de la zone du geste d'accueil avec env(safe-area-inset-bottom). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Sukyan</title>
   </head>
   <!-- Police Inter (installee avec le projet, importee dans src/main.tsx). Le fond blanc est

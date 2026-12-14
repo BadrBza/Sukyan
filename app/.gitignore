@@ -28,3 +28,6 @@ dist-ssr
 
 # Images du fond anime, telechargees par npm run showcase:fetch (droits des editeurs)
 src/assets/showcase/
+# Dos des cartes de l'apercu 3D du portfolio (droits de l'editeur) : a copier a la main,
+# en eu.webp et jp.webp (sans eux, un dos de secours est dessine)
+src/assets/card-backs/

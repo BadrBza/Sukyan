@@ -1,13 +1,10 @@
 import { Link } from 'react-router'
-import { useAuth } from '../../features/auth/hooks/useAuth'
 import { CardBackground } from '../../features/showcase/components/CardBackground'
 
-// Page d'accueil : titre et bouton vers le scan, en blanc sur le fond anime de cartes (assombri
-// par un voile bleu nuit pour que le texte reste lisible). Sans connexion : liens vers la
-// connexion et l'inscription.
+// Page d'accueil des visiteurs (HomePage) : titre, bouton vers le scan et liens vers la
+// connexion et l'inscription, en blanc sur le fond anime de cartes (assombri par un voile bleu
+// nuit pour que le texte reste lisible).
 export function LandingPage() {
-  const { isAnonymous: showAuthLinks } = useAuth()
-
   return (
     <div className="flex flex-1 items-center justify-center px-6 py-24 text-center text-white">
       <CardBackground variant="hero" />
@@ -25,26 +22,19 @@ export function LandingPage() {
           >
             Scanner une carte
           </Link>
-          {showAuthLinks && (
-            <Link
-              to="/connexion"
-              className="inline-flex h-12 items-center justify-center rounded-xl px-6 font-semibold ring-1 ring-white/50 transition ring-inset hover:bg-white/10"
-            >
-              Se connecter
-            </Link>
-          )}
+          <Link
+            to="/connexion"
+            className="inline-flex h-12 items-center justify-center rounded-xl px-6 font-semibold ring-1 ring-white/50 transition ring-inset hover:bg-white/10"
+          >
+            Se connecter
+          </Link>
         </div>
-        {showAuthLinks && (
-          <p className="mt-4 text-sm text-white/80">
-            Pas encore de compte ?{' '}
-            <Link
-              to="/inscription"
-              className="font-semibold text-white underline underline-offset-2"
-            >
-              Créer un compte
-            </Link>
-          </p>
-        )}
+        <p className="mt-4 text-sm text-white/80">
+          Pas encore de compte ?{' '}
+          <Link to="/inscription" className="font-semibold text-white underline underline-offset-2">
+            Créer un compte
+          </Link>
+        </p>
       </div>
     </div>
   )

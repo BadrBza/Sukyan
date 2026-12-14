@@ -1,7 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Layout } from './Layout'
-import { LandingPage } from './pages/LandingPage'
+import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { PortfolioPage } from './pages/PortfolioPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ScanPage } from './pages/ScanPage'
 
@@ -12,8 +13,9 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/scan" element={<ScanPage />} />
+          <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/connexion" element={<LoginPage />} />
           <Route path="/inscription" element={<RegisterPage />} />
         </Route>

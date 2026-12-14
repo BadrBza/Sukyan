@@ -41,6 +41,16 @@ def search_card(
     return None
 
 
+def get_card(card_id: str, language: CardLanguage, condition: CardCondition) -> CardInfo | None:
+    """Relit une carte par son id TCGdex, avec le prix du jour estime pour son etat ; None si
+    elle n'existe pas dans cette langue.
+
+    Leve CardSourceUnavailable si la source des cartes est injoignable.
+    """
+    card = card_repo.get_card(card_id, language)
+    return _with_estimate(card, condition) if card else None
+
+
 def _with_estimate(card: CardInfo, condition: CardCondition) -> CardInfo:
     """Ajoute au prix l'etat de la carte et l'estimation qui en decoule."""
     if card.price is None:

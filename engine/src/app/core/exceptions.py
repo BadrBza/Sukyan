@@ -35,3 +35,11 @@ class AvatarStorageUnavailable(Exception):
 
 class CardSourceUnavailable(Exception):
     """La source des cartes et des prix (TCGdex) est injoignable ou repond en erreur."""
+
+
+class CardNotFound(Exception):
+    """Aucune carte ne porte cet identifiant TCGdex dans cette langue."""
+
+
+class PortfolioCardNotFound(Exception):
+    """L'entree du portfolio n'existe pas, ou appartient a un autre compte (meme reponse)."""
