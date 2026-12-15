@@ -22,7 +22,7 @@ export function TextField({ label, hint, trailing, className, ...inputProps }: T
           id={id}
           aria-describedby={hint ? hintId : undefined}
           {...inputProps}
-          className={`${INPUT} ${trailing ? 'pr-11' : ''} ${className ?? ''}`}
+          className={`${INPUT} ${trailing ? 'pr-12' : ''} ${className ?? ''}`}
         />
         {trailing && <div className="absolute inset-y-0 right-0 flex items-center">{trailing}</div>}
       </div>

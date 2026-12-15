@@ -49,9 +49,10 @@ def get_card(
     stamp: Annotated[
         CardStamp | None,
         Field(
-            description='Tampon anniversaire : petite tete de Pikachu jaune avec "25" ou "30" en '
-            "rouge sur les joues, souvent a mi-hauteur sur le bord gauche ou droit de la carte. "
-            "null si la carte n'en a pas."
+            description="Tampon anniversaire : tete de Pikachu (oreilles a pointe noire) avec un "
+            'chiffre rouge sur CHAQUE joue : "2" et "5" = 25, "3" et "0" = 30. Souvent sur le '
+            "bord gauche, a cheval sur le bas de l'illustration ; cherche-le sur toute la carte. "
+            "null si aucune tete de Pikachu."
         ),
     ] = None,
 ) -> tuple[str, CardInfo | None]:

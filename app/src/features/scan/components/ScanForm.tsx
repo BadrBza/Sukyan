@@ -1,26 +1,27 @@
 import { useRef, useState, type DragEvent, type SubmitEvent } from 'react'
+import { ScanIcon } from '../../../shared/components/NavIcons'
 import { Pokeball } from '../../../shared/components/Pokeball'
 import { imageHint } from '../../../shared/lib/image'
 import { FormAlert } from '../../../shared/ui/FormAlert'
 import { HiddenImageInput } from '../../../shared/ui/HiddenImageInput'
-import { BUTTON, PANEL, SECONDARY } from '../../../shared/ui/styles'
+import { BUTTON, CARD, PRIMARY, SECONDARY } from '../../../shared/ui/styles'
 import { SubmitButton } from '../../../shared/ui/SubmitButton'
 import { MAX_IMAGE_SIZE } from '../api/scan'
 import type { ScanFormProps } from '../types'
 
-// Ecran de Pokedex, pour la zone de photo et son apercu : fond blanc a fines lignes horizontales
-// bleu nuit tres legeres, bord fin et ombre pleine comme les boites de dialogue des jeux. La
-// couleur du bord depend de l'etat (photo glissee au-dessus ou non).
-const SCREEN =
-  'rounded-2xl border-2 bg-white bg-[linear-gradient(rgb(0_58_112/0.05)_1px,transparent_1px)] bg-size-[100%_4px] shadow-[0_2px_0_0_var(--brand-navy)] transition'
+// Zone de la photo et son apercu : surface grise douce, sans contour ; un anneau bleu quand une
+// photo est glissee au-dessus (classe ajoutee selon l'etat).
+const SCREEN = 'rounded-2xl bg-(--surface) transition'
+const DRAGGING = 'ring-2 ring-(--brand-blue)'
 
 // Pokeball qui hesite (keyframe pokeball-shake), en boucle : photo glissee au-dessus de la zone,
 // analyse en cours. motion-safe : immobile si le systeme demande moins d'animations.
 const SHAKE_LOOP = 'origin-bottom motion-safe:animate-[pokeball-shake_1.2s_ease-in-out_infinite]'
 
 // Choix de la photo (clic, glisser-deposer ou appareil photo sur mobile), apercu, bouton
-// d'analyse et message d'erreur. DA Pokemon : la zone est l'ecran d'un Pokedex qui vise une
-// carte, et la Pokeball tremble pendant l'analyse, comme une capture.
+// d'analyse et message d'erreur. Touches Pokemon : un viseur avec une Pokeball vise la carte, et
+// la Pokeball tremble pendant l'analyse, comme une capture. Sur mobile, sans photo, l'action
+// principale est l'appareil photo ; une fois la photo choisie, c'est l'analyse.
 export function ScanForm({
   preview,
   previewAlt,
@@ -61,13 +62,11 @@ export function ScanForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className={`flex flex-col gap-4 ${PANEL}`}>
+    <form onSubmit={handleSubmit} className={`flex flex-col gap-4 ${CARD}`}>
       {preview ? (
         <div
           {...dragProps}
-          className={`${SCREEN} flex justify-center p-4 sm:p-5 ${
-            isDragging ? 'border-(--brand-blue)' : 'border-(--brand-navy)'
-          }`}
+          className={`${SCREEN} flex justify-center p-4 sm:p-5 ${isDragging ? DRAGGING : ''}`}
         >
           {/* La photo dans le viseur ; pendant l'analyse, un rayon bleu clair la parcourt. */}
           <div className="relative p-2">
@@ -93,8 +92,8 @@ export function ScanForm({
           type="button"
           onClick={openGallery}
           {...dragProps}
-          className={`group ${SCREEN} flex min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-4 p-6 text-center text-(--brand-navy) outline-offset-2 outline-(--brand-blue) focus-visible:outline-2 sm:min-h-72 ${
-            isDragging ? 'border-(--brand-blue)' : 'border-(--brand-navy)'
+          className={`group ${SCREEN} flex min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-4 p-6 text-center outline-offset-2 outline-(--brand-blue) focus-visible:outline-2 sm:min-h-72 ${
+            isDragging ? DRAGGING : 'hover:bg-zinc-200/60'
           }`}
         >
           {/* Cible au format d'une carte : ou et comment la cadrer. La Pokeball tremble une fois
@@ -130,20 +129,20 @@ export function ScanForm({
         disabled={isSending}
       />
 
-      {/* Sans photo, sur mobile : l'appareil photo directement (la zone au-dessus ouvre la
-          galerie). */}
+      {/* Sans photo, sur mobile : l'action principale, l'appareil photo (la zone au-dessus ouvre
+          la galerie). Le bouton d'analyse, inutile tant qu'il n'y a pas de photo, est masque. */}
       {!preview && (
         <button
           type="button"
           onClick={openCamera}
-          className={`${BUTTON} ${SECONDARY} w-full sm:hidden`}
+          className={`${BUTTON} ${PRIMARY} w-full sm:hidden`}
         >
-          <CameraIcon />
-          Appareil photo
+          <ScanIcon className="size-5" />
+          Prendre une photo
         </button>
       )}
 
-      <div className="flex gap-3">
+      <div className={`gap-3 ${preview ? 'flex' : 'hidden sm:flex'}`}>
         {preview && (
           <button
             type="button"
@@ -187,24 +186,4 @@ function ViewfinderCorners({ active }: { active: boolean }) {
       className={`pointer-events-none absolute transition-all ${corner} ${look}`}
     />
   ))
-}
-
-function CameraIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-4"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M4 8a2 2 0 0 1 2-2h1.5l1.5-2h6l1.5 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"
-      />
-      <circle cx="12" cy="12.5" r="3.5" />
-    </svg>
-  )
 }

@@ -2,7 +2,8 @@ from enum import StrEnum
 
 
 class CardStamp(StrEnum):
-    """Tampon anniversaire imprime sur la carte : tete de Pikachu avec "25" ou "30" sur les joues.
+    """Tampon anniversaire imprime sur la carte : tete de Pikachu avec un chiffre sur chaque joue
+    ("2" "5" ou "3" "0"), souvent sur le bord gauche, a cheval sur le bas de l'illustration.
 
     Les extensions anniversaire reeditent d'anciennes cartes avec leur numero d'origine : sans le
     tampon, une reedition se confond avec la carte d'origine (et son prix).

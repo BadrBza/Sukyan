@@ -1,9 +1,10 @@
-// Message d'erreur affiche sous un formulaire (scan, connexion, inscription).
+// Message d'erreur affiche sous un formulaire (scan, connexion, inscription) : fond rouge tres
+// pale, sans contour.
 export function FormAlert({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-700 ring-1 ring-red-200 ring-inset"
+      className="flex items-start gap-3 rounded-2xl bg-red-50 p-4 text-sm text-red-700"
     >
       <svg
         viewBox="0 0 24 24"

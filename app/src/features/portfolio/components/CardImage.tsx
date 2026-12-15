@@ -8,7 +8,7 @@ export function CardImage({ card, className = '' }: CardImageProps) {
 
   return (
     <div
-      className={`flex aspect-[63/88] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 ${className}`}
+      className={`flex aspect-[63/88] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-(--surface) ${className}`}
     >
       {card.image_url && !isBroken ? (
         <img

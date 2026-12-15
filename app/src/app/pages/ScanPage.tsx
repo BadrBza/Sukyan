@@ -1,5 +1,4 @@
 import { AddToPortfolio } from '../../features/portfolio/components/AddToPortfolio'
-import { CardBackground } from '../../features/showcase/components/CardBackground'
 import { ScanForm } from '../../features/scan/components/ScanForm'
 import { ScanResult } from '../../features/scan/components/ScanResult'
 import { useScan } from '../../features/scan/hooks/useScan'
@@ -18,12 +17,13 @@ export function ScanPage() {
         hasResult ? 'max-w-6xl' : 'max-w-xl'
       }`}
     >
-      <CardBackground variant="subtle" />
       <PageHeader
         title="Scanner une carte"
         subtitle="Une photo nette et bien cadrée, à l'abri de l'ombre."
       />
-      <div className={`mt-6 grid items-start gap-6 sm:mt-8 ${hasResult ? 'lg:grid-cols-2' : ''}`}>
+      <div
+        className={`mt-5 grid items-start gap-4 sm:mt-8 sm:gap-6 ${hasResult ? 'lg:grid-cols-2' : ''}`}
+      >
         <ScanForm
           preview={scan.preview}
           previewAlt={scan.previewAlt}

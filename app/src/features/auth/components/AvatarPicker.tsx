@@ -24,7 +24,7 @@ export function AvatarPicker({ file, disabled, onChange }: AvatarPickerProps) {
         Photo de profil <span className="font-normal text-zinc-400">(facultative)</span>
       </span>
       <div className="flex items-center gap-4">
-        <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-zinc-100 text-zinc-400 ring-1 ring-zinc-200">
+        <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-(--surface) text-zinc-400">
           {preview ? (
             <img
               src={preview}
@@ -49,7 +49,7 @@ export function AvatarPicker({ file, disabled, onChange }: AvatarPickerProps) {
               type="button"
               disabled={disabled}
               onClick={() => onChange(null)}
-              className={`${BUTTON} text-zinc-500 hover:text-(--brand-navy)`}
+              className={`${BUTTON} px-4 text-zinc-500 hover:text-(--brand-navy-dark)`}
             >
               Retirer
             </button>

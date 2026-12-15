@@ -37,7 +37,7 @@ export function UserMenu({ user }: { user: User }) {
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label={`Profil de ${user.username}`}
-        className="flex cursor-pointer items-center gap-2 rounded-full py-1 pr-2 pl-1 text-sm font-semibold transition hover:bg-black/5"
+        className="flex h-11 cursor-pointer items-center gap-2 rounded-full pr-2 pl-1 text-sm font-medium transition hover:bg-black/5"
       >
         <Avatar user={user} />
         <span className="hidden max-w-32 truncate sm:inline">{user.username}</span>
@@ -53,7 +53,7 @@ export function UserMenu({ user }: { user: User }) {
       {isOpen && (
         <div
           role="menu"
-          className="absolute top-full right-0 mt-2 w-56 rounded-xl bg-white p-1.5 text-(--brand-navy) shadow-lg ring-1 ring-zinc-200"
+          className="absolute top-full right-0 mt-2 w-60 rounded-2xl bg-white p-1.5 text-(--brand-navy-dark) shadow-[0_8px_30px_rgb(0_0_0/0.12)]"
         >
           <div className="flex items-center gap-3 px-2.5 py-2">
             <Avatar user={user} className="size-9" />
@@ -62,7 +62,7 @@ export function UserMenu({ user }: { user: User }) {
               <p className="truncate text-xs text-zinc-500">{user.email}</p>
             </div>
           </div>
-          <div className="my-1 border-t border-zinc-100" />
+          <div className="my-1 border-t border-black/5" />
           <button
             type="button"
             role="menuitem"
@@ -70,7 +70,7 @@ export function UserMenu({ user }: { user: User }) {
               setIsOpen(false)
               void logout()
             }}
-            className="w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-zinc-50 hover:text-red-600 focus-visible:text-red-600"
+            className="flex h-11 w-full cursor-pointer items-center rounded-xl px-2.5 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
           >
             Se déconnecter
           </button>

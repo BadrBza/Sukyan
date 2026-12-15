@@ -10,11 +10,11 @@ export function Layout() {
   const { user } = useAuth()
 
   return (
-    // Pas de fond ici : il cacherait le fond anime des pages (le blanc est sur <body>). Sur
-    // mobile, un compte connecte a la barre de navigation fixee en bas (4rem + la zone du geste
-    // d'accueil) : la marge du bas laisse le footer visible au-dessus.
+    // Pas de fond ici : il cacherait le fond anime des pages vitrines (le gris est sur <body>).
+    // Sur mobile, un compte connecte a la barre de navigation fixee en bas (4rem + la zone du
+    // geste d'accueil) : la marge du bas laisse le footer visible au-dessus.
     <div
-      className={`flex min-h-screen flex-col text-(--brand-navy) ${
+      className={`flex min-h-screen flex-col text-(--brand-navy-dark) ${
         user ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : ''
       }`}
     >

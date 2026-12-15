@@ -26,14 +26,16 @@ def search_card(
     """Cherche une carte Pokemon dans sa langue et renvoie ses infos avec un prix estime pour
     son etat ; None si introuvable.
 
-    Essais successifs, du plus precis au plus large : avec le tampon anniversaire (la reedition),
-    puis sans (tampon mal lu, ou reedition absente de la source), puis sans le numero (souvent
-    mal lu sur la photo).
+    Essais successifs, du plus precis au plus large : avec le tampon anniversaire lu (la
+    reedition), puis avec l'autre tampon (le modele voit bien le tampon mais confond 25 et 30,
+    petits chiffres sur les joues de Pikachu : le Lugia 149/147 des 30 ans est lu "25"), puis
+    sans tampon (reedition absente de la source), puis sans le numero (souvent mal lu).
 
     Leve CardSourceUnavailable si la source des cartes est injoignable.
     """
+    stamps = [stamp, *(other for other in CardStamp if other != stamp)] if stamp else []
     # dict.fromkeys : retire les essais en double (sans tampon ou sans numero) en gardant l'ordre.
-    attempts = dict.fromkeys([(number, stamp), (number, None), (None, None)])
+    attempts = dict.fromkeys([*((number, each) for each in stamps), (number, None), (None, None)])
     for attempt_number, attempt_stamp in attempts:
         card = card_repo.find_card(name, attempt_number, language, attempt_stamp)
         if card:

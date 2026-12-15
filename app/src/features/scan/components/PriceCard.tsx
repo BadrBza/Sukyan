@@ -1,4 +1,5 @@
 import { formatPrice } from '../../../shared/lib/price'
+import { CARD } from '../../../shared/ui/styles'
 import type { PriceCardProps } from '../types'
 
 // Le prix, donnee principale du scan : en grand, en tete du resultat.
@@ -6,7 +7,7 @@ export function PriceCard({ card }: PriceCardProps) {
   const price = card?.price
   if (!card || price?.estimated_for_condition == null) {
     return (
-      <div className="rounded-xl bg-white p-5 ring-1 ring-zinc-200 ring-inset sm:p-6">
+      <div className={CARD}>
         <p className="text-sm text-zinc-500">Prix</p>
         <p className="mt-1 text-xl font-semibold">Prix introuvable</p>
         <p className="mt-1 text-sm text-zinc-500">
@@ -26,7 +27,7 @@ export function PriceCard({ card }: PriceCardProps) {
   ]
 
   return (
-    <div className="rounded-xl bg-(--brand-navy-dark) p-5 text-white sm:p-6">
+    <div className="rounded-3xl bg-(--brand-navy-dark) p-6 text-white">
       <p className="text-sm text-white/60">Prix estimé · état {price.condition}</p>
       <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
         {format(price.estimated_for_condition)}

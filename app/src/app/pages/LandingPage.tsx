@@ -9,9 +9,9 @@ import { HERO_BUTTON, SECONDARY_ON_DARK } from '../../shared/ui/styles'
 export function LandingPage() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-white sm:py-24">
-      <CardBackground variant="hero" />
+      <CardBackground />
       <div className="max-w-3xl text-center">
-        <h1 className="font-(family-name:--font-display) text-4xl font-extrabold tracking-tight text-balance text-shadow-md sm:text-6xl">
+        <h1 className="font-(family-name:--font-display) text-4xl font-bold tracking-tight text-balance text-shadow-md sm:text-6xl">
           Le prix de ta carte, <span className="text-(--brand-blue-light)">en une photo.</span>
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-base text-pretty text-white/85 text-shadow-sm sm:text-lg">
@@ -20,7 +20,7 @@ export function LandingPage() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             to="/commencer"
-            className={`${HERO_BUTTON} bg-(--brand-blue) hover:bg-(--brand-navy)`}
+            className={`${HERO_BUTTON} bg-(--brand-blue) text-white hover:bg-(--brand-blue-hover)`}
           >
             Commencer
           </Link>

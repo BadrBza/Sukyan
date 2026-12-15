@@ -7,15 +7,14 @@ import { TotalValueCard } from '../../features/portfolio/components/TotalValueCa
 import { usePortfolio } from '../../features/portfolio/hooks/usePortfolio'
 import { countByRange, filterByPrice, sortCards } from '../../features/portfolio/lib/filters'
 import type { CardSort, PortfolioCard, PriceRangeId } from '../../features/portfolio/types'
-import { CardBackground } from '../../features/showcase/components/CardBackground'
 import { Pokeball } from '../../shared/components/Pokeball'
 import { FormAlert } from '../../shared/ui/FormAlert'
 import { PageHeader } from '../../shared/ui/PageHeader'
-import { BUTTON, PANEL, PRIMARY } from '../../shared/ui/styles'
+import { BUTTON, CARD, PRIMARY } from '../../shared/ui/styles'
 
 // Portfolio (comptes connectes, voir RequireAuth) : les cartes ajoutees apres un scan, leur valeur
 // totale en tete, puis la grille, filtrable par tranche de prix et triable. Un clic sur une carte
-// ouvre son apercu 3D.
+// ouvre son apercu 3D, ou l'on peut aussi la retirer.
 export function PortfolioPage() {
   const { portfolio, error, isLoading, remove } = usePortfolio()
   const [range, setRange] = useState<PriceRangeId>('all')
@@ -26,10 +25,9 @@ export function PortfolioPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <CardBackground variant="subtle" />
       <PageHeader title="Mon portfolio" />
 
-      <div className="mt-6 flex flex-col gap-6 sm:mt-8">
+      <div className="mt-5 flex flex-col gap-4 sm:mt-8 sm:gap-6">
         {isLoading && <p className="text-center text-sm text-zinc-500">Chargement…</p>}
         {error && (
           <div className="mx-auto w-full max-w-xl">
@@ -37,12 +35,12 @@ export function PortfolioPage() {
           </div>
         )}
         {portfolio && cards.length === 0 && (
-          <div className={`${PANEL} mx-auto flex max-w-md flex-col items-center gap-4 text-center`}>
-            <p className="text-sm text-zinc-600">
+          <div className={`${CARD} flex flex-col items-center gap-4 py-10 text-center sm:py-12`}>
+            <p className="max-w-sm text-zinc-500">
               Ton portfolio est vide. Scanne une carte, puis ajoute-la depuis le résultat.
             </p>
             {/* Pokeball devant le texte, qui penche au survol comme avant un lancer. */}
-            <Link to="/scan" className={`group ${BUTTON} ${PRIMARY} hover:bg-(--brand-navy)`}>
+            <Link to="/scan" className={`group ${BUTTON} ${PRIMARY}`}>
               <Pokeball className="size-6 transition-transform group-hover:-rotate-20 motion-reduce:transition-none" />
               Scanner une carte
             </Link>
@@ -62,23 +60,20 @@ export function PortfolioPage() {
             {shownCards.length > 0 ? (
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
                 {shownCards.map((card) => (
-                  <PortfolioCardItem
-                    key={card.id}
-                    card={card}
-                    onRemove={remove}
-                    onPreview={setPreviewCard}
-                  />
+                  <PortfolioCardItem key={card.id} card={card} onPreview={setPreviewCard} />
                 ))}
               </ul>
             ) : (
-              <p className={`${PANEL} text-center text-sm text-zinc-600`}>
+              <p className={`${CARD} text-center text-zinc-500`}>
                 Aucune carte dans cette tranche de prix.
               </p>
             )}
           </>
         )}
       </div>
-      {previewCard && <CardPreview card={previewCard} onClose={() => setPreviewCard(null)} />}
+      {previewCard && (
+        <CardPreview card={previewCard} onClose={() => setPreviewCard(null)} onRemove={remove} />
+      )}
     </div>
   )
 }

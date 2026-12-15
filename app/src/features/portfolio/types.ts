@@ -61,13 +61,13 @@ export interface AddToPortfolioProps {
 
 export interface PortfolioCardItemProps {
   card: PortfolioCard
-  onRemove: (id: number) => Promise<void> // leve une erreur si le retrait echoue
   onPreview: (card: PortfolioCard) => void // ouvre l'apercu 3D
 }
 
 export interface CardPreviewProps {
   card: PortfolioCard
   onClose: () => void // fenetre fermee (Echap, bouton, clic a cote)
+  onRemove: (id: number) => Promise<void> // leve une erreur si le retrait echoue
 }
 
 // Etat de la carte 3D (hooks/useCardRotation.ts), affiche par Card3D.

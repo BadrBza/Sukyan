@@ -7,7 +7,7 @@ export function TotalValueCard({ total, count, children }: TotalValueCardProps) 
   return (
     <section
       aria-label="Valeur de ta collection"
-      className="flex flex-col gap-5 rounded-2xl bg-(--brand-navy-dark) p-5 text-white shadow-sm sm:flex-row sm:items-end sm:justify-between sm:p-7"
+      className="flex flex-col gap-5 rounded-3xl bg-(--brand-navy-dark) p-6 text-white sm:flex-row sm:items-end sm:justify-between sm:p-8"
     >
       <div className="min-w-0">
         <p className="text-sm text-white/70">Valeur estimée de ta collection</p>

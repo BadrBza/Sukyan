@@ -15,7 +15,7 @@ export function PasswordField(props: Omit<TextFieldProps, 'type' | 'trailing'>) 
           type="button"
           onClick={() => setIsVisible((visible) => !visible)}
           aria-label={isVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-zinc-400 transition outline-none hover:text-(--brand-navy) focus-visible:text-(--brand-blue) focus-visible:ring-2 focus-visible:ring-(--brand-blue) focus-visible:ring-inset"
+          className="flex size-12 cursor-pointer items-center justify-center rounded-xl text-zinc-400 transition outline-none hover:text-(--brand-navy-dark) focus-visible:text-(--brand-blue) focus-visible:ring-2 focus-visible:ring-(--brand-blue) focus-visible:ring-inset"
         >
           {isVisible ? <EyeOffIcon /> : <EyeIcon />}
         </button>

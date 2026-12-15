@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
+import { ChevronRightIcon } from '../../../shared/components/NavIcons'
 import { formatPrice } from '../../../shared/lib/price'
-import { PANEL } from '../../../shared/ui/styles'
+import { CARD, TEXT_LINK } from '../../../shared/ui/styles'
 import type { TopCardsProps } from '../types'
 import { CardCaption } from './CardCaption'
 import { CardImage } from './CardImage'
@@ -8,19 +9,18 @@ import { CardImage } from './CardImage'
 // Classement des cartes les plus cheres de la collection, avec un lien vers le portfolio.
 export function TopCards({ cards }: TopCardsProps) {
   return (
-    <section className={PANEL} aria-labelledby="top-cards-title">
+    <section className={CARD} aria-labelledby="top-cards-title">
       <div className="flex items-baseline justify-between gap-3">
         <h2
           id="top-cards-title"
-          className="font-(family-name:--font-display) text-lg font-bold tracking-tight"
+          className="font-(family-name:--font-display) text-xl font-bold tracking-tight"
         >
           Tes cartes les plus chères
         </h2>
-        <Link
-          to="/portfolio"
-          className="shrink-0 text-sm font-semibold text-(--brand-blue) hover:underline"
-        >
+        {/* 44 px de zone tactile, sans agrandir l'en-tete (marges negatives). */}
+        <Link to="/portfolio" className={`${TEXT_LINK} -my-3 h-11 shrink-0 text-sm`}>
           Voir tout
+          <ChevronRightIcon className="size-4" />
         </Link>
       </div>
 

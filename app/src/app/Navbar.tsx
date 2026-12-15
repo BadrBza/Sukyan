@@ -4,12 +4,12 @@ import { UserMenu } from '../features/auth/components/UserMenu'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { LogoMark } from '../shared/components/Logo'
 
-// Pages des visiteurs posees sur le fond de cartes sombre (CardBackground variant="hero").
+// Pages des visiteurs posees sur le fond de cartes sombre (CardBackground).
 const DARK_PAGES = ['/', '/commencer']
 
 // Barre du haut, commune a toutes les pages : le logo a gauche (lien vers l'accueil), et a
 // droite le profil (connecte) ou le lien "Me connecter". La navigation des comptes connectes
-// est dans la sidebar. Fond transparent et flou : elle se fond dans le fond de la page. Pendant
+// est dans la sidebar. Fond translucide et flou, filet fin : elle se fond dans la page. Pendant
 // le chargement de la session : rien a droite (pas de clignotement entre "Me connecter" et le
 // profil).
 export function Navbar() {
@@ -20,10 +20,10 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-10 border-b backdrop-blur-md transition-colors ${
+      className={`sticky top-0 z-10 border-b backdrop-blur-xl transition-colors ${
         onDark
           ? 'border-white/10 bg-(--brand-navy-dark)/30 text-white'
-          : 'border-(--brand-navy)/10 bg-white/50'
+          : 'border-black/5 bg-(--surface)/80'
       }`}
     >
       {/* Avec la sidebar (compte connecte, ordinateur), toute la largeur : le logo s'aligne sur
@@ -36,25 +36,25 @@ export function Navbar() {
         <Link
           to="/"
           aria-label="Sukyan, retour à l'accueil"
-          className="flex items-center gap-2.5 font-(family-name:--font-display) text-xl font-extrabold tracking-tight"
+          className="flex h-11 items-center gap-2.5 font-(family-name:--font-logo) text-xl font-extrabold tracking-tight"
         >
           <LogoMark className="h-8 w-auto" />
           Sukyan
         </Link>
         {isAnonymous && (
-          // Souligne en bleu sur la page de connexion.
+          // En bleu sur la page de connexion.
           <NavLink
             to="/connexion"
             end
             className={({ isActive }) =>
-              `flex items-center gap-1.5 border-b-2 px-2 py-2 text-sm font-semibold transition sm:px-3 ${
+              `flex h-11 items-center gap-1.5 px-2 text-sm font-medium transition sm:px-3 ${
                 isActive
                   ? onDark
-                    ? 'border-(--brand-blue-light)'
-                    : 'border-(--brand-blue)'
+                    ? 'text-(--brand-blue-light)'
+                    : 'text-(--brand-blue)'
                   : onDark
-                    ? 'border-transparent text-white/70 hover:text-white'
-                    : 'border-transparent text-zinc-500 hover:text-(--brand-navy)'
+                    ? 'text-white/75 hover:text-white'
+                    : 'text-zinc-600 hover:text-(--brand-navy-dark)'
               }`
             }
           >

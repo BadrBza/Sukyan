@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from 'react'
 import { formatPrice } from '../../../shared/lib/price'
-import { PANEL } from '../../../shared/ui/styles'
+import { CARD } from '../../../shared/ui/styles'
 import type { GrowthChartProps, GrowthPoint } from '../types'
 
 const HEIGHT = 220 // hauteur du graphique, en px ; la largeur suit celle de l'ecran
@@ -34,16 +34,16 @@ const FULL_DAY = new Intl.DateTimeFormat('fr-FR', {
 // un seul jour, pas de courbe (un message a la place). Les donnees restent lisibles en tableau.
 export function GrowthChart({ points }: GrowthChartProps) {
   return (
-    <section className={PANEL} aria-labelledby="growth-title">
+    <section className={CARD} aria-labelledby="growth-title">
       <h2
         id="growth-title"
-        className="font-(family-name:--font-display) text-lg font-bold tracking-tight"
+        className="font-(family-name:--font-display) text-xl font-bold tracking-tight"
       >
         Croissance de ta collection
       </h2>
 
       {points.length < 2 ? (
-        <p className="mt-6 rounded-xl bg-zinc-50 p-6 text-center text-sm text-zinc-600">
+        <p className="mt-6 rounded-2xl bg-(--surface) p-6 text-center text-sm text-zinc-600">
           La courbe apparaîtra quand tu auras ajouté des cartes sur plusieurs jours.
         </p>
       ) : (
@@ -217,7 +217,7 @@ function Tooltip({ point, x, toLeft }: { point: GrowthPoint; x: number; toLeft: 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute rounded-lg bg-white px-3 py-2 text-xs whitespace-nowrap shadow-md ring-1 ring-zinc-200"
+      className="pointer-events-none absolute rounded-xl bg-white px-3 py-2 text-xs whitespace-nowrap shadow-[0_8px_30px_rgb(0_0_0/0.12)]"
       style={{
         top: MARGIN.top - 8,
         left: toLeft ? x - 10 : x + 10,
@@ -225,7 +225,7 @@ function Tooltip({ point, x, toLeft }: { point: GrowthPoint; x: number; toLeft: 
       }}
     >
       <p className="text-zinc-500">{FULL_DAY.format(point.date)}</p>
-      <p className="mt-0.5 text-sm font-semibold text-(--brand-navy) tabular-nums">
+      <p className="mt-0.5 text-sm font-semibold text-(--brand-navy-dark) tabular-nums">
         {formatPrice(point.value)}
       </p>
       <p className="mt-0.5 text-zinc-500 tabular-nums">{addedLabel(point)}</p>
@@ -237,7 +237,7 @@ function Tooltip({ point, x, toLeft }: { point: GrowthPoint; x: number; toLeft: 
 function DataTable({ points }: GrowthChartProps) {
   return (
     <details className="mt-4 text-sm">
-      <summary className="cursor-pointer text-zinc-500 transition hover:text-(--brand-navy)">
+      <summary className="cursor-pointer text-zinc-500 transition hover:text-(--brand-navy-dark)">
         Voir les données
       </summary>
       <div className="mt-2 max-h-64 overflow-y-auto">

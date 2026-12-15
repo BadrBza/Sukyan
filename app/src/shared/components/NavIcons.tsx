@@ -1,4 +1,4 @@
-// Icones de la navigation (sidebar, barre du bas), au trait, dans la couleur du texte.
+// Icones de la navigation (sidebar, barre du bas, liens), au trait, dans la couleur du texte.
 // Decoratives : le libelle du lien les accompagne toujours.
 import type { ReactNode } from 'react'
 
@@ -34,6 +34,15 @@ export function ScanIcon({ className }: { className: string }) {
     <Icon className={className}>
       <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
       <circle cx="12" cy="12.75" r="3.25" />
+    </Icon>
+  )
+}
+
+// Chevron vers la droite, apres un lien simple ("Voir tout ›").
+export function ChevronRightIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <path d="m9.5 6 6 6-6 6" />
     </Icon>
   )
 }

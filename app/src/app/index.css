@@ -2,18 +2,23 @@
    (la police Inter est appliquee par une classe sur <body>, dans index.html). */
 @import 'tailwindcss';
 
-/* Couleurs et police des titres de la DA, utilisees dans les classes Tailwind avec
-   bg-(--brand-blue), text-(--brand-navy), font-(family-name:--font-display)... */
+/* Couleurs et polices de la DA, utilisees dans les classes Tailwind avec bg-(--brand-blue),
+   text-(--brand-navy-dark), font-(family-name:--font-display)... DA epuree (facon Apple /
+   Fluent) : fond gris tres clair, cartes blanches sans contour, boutons en pilule. */
 :root {
   /* Palette sobre : un bleu vif et des bleus nuit. Pas de jaune ni de rouge. */
   --brand-blue: #2a75bb; /* boutons principaux, lien actif, liens (texte blanc dessus) */
+  --brand-blue-hover: #1f62a0; /* survol des boutons bleus : un cran plus fonce */
   --brand-blue-light: #8cc4ff; /* mots mis en avant sur fond fonce */
-  --brand-navy: #003a70; /* titres et texte, survol des boutons */
-  --brand-navy-dark: #0a1e3c; /* footer, bloc du prix, voile sur le fond anime */
-  --font-display: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
-  /* Seule exception rouge : la DA Pokemon (Pokeball, texte du message d'ajout au portfolio). */
-  --pokeball-red: #cc1414; /* rouge de la Pokeball, assez fonce pour du texte sur blanc */
-  --pokeball-ink: #111111; /* trait noir de la Pokeball */
+  --brand-navy: #003a70; /* point du graphique, coins du viseur quand on glisse une photo */
+  --brand-navy-dark: #0a1e3c; /* titres et texte, bloc du prix, voile sur le fond anime */
+  --surface: #f5f5f7; /* fond des pages, champs, zone de photo : les cartes blanches s'y posent */
+  /* Titres : Inter (proche de SF Pro), en gras serre. Montserrat ne sert plus qu'au logo. */
+  --font-display: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-logo: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Touche Pokemon : le trait noir de la Pokeball (son rouge est dans son dessin, seule
+     exception rouge du site). */
+  --pokeball-ink: #111111;
 }
 
 /* Defilement du fond anime (features/showcase) : la rangee contient sa liste de cartes deux

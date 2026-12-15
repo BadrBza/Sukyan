@@ -1,20 +1,21 @@
 import { Link } from 'react-router'
 import { LogoMark } from './Logo'
 
-// Pied de page, commun a toutes les pages : logo, slogan, mentions.
+// Pied de page, commun a toutes les pages : logo, slogan, mentions. Clair et discret (facon
+// Apple) : fond gris de la page, filet fin, petit texte gris.
 export function Footer() {
   return (
-    <footer className="bg-(--brand-navy-dark) text-white">
-      <div className="mx-auto max-w-6xl px-6 py-10">
+    <footer className="border-t border-black/5 bg-(--surface) text-zinc-500">
+      <div className="mx-auto max-w-6xl px-6 py-8">
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 font-(family-name:--font-display) text-lg font-extrabold"
+          className="inline-flex h-11 items-center gap-2 font-(family-name:--font-logo) text-base font-extrabold text-(--brand-navy-dark)"
         >
-          <LogoMark className="h-7 w-auto" />
+          <LogoMark className="h-6 w-auto" />
           Sukyan
         </Link>
-        <p className="mt-2 text-sm text-white/70">Le prix de tes cartes, en une photo.</p>
-        <p className="mt-8 border-t border-white/20 pt-6 text-xs text-white/60">
+        <p className="text-sm">Le prix de tes cartes, en une photo.</p>
+        <p className="mt-6 border-t border-black/5 pt-5 text-xs">
           © 2026 Sukyan · Projet de fan, non affilié à Pokémon, Nintendo, Creatures ou GAME FREAK.
         </p>
       </div>

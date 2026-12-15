@@ -40,7 +40,7 @@ export function Card3D({ card, rotation }: Card3DProps) {
               />
             ) : (
               <div className="flex size-full flex-col items-center justify-center gap-1 p-4 text-center text-zinc-500">
-                <span className="font-semibold text-(--brand-navy)">{card.name}</span>
+                <span className="font-semibold text-(--brand-navy-dark)">{card.name}</span>
                 <span className="text-sm">Pas d'image</span>
               </div>
             )}
