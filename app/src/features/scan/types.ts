@@ -27,7 +27,9 @@ export interface CardInfo {
   name: string
   set_name: string
   number: string
-  image_url: string | null // image officielle TCGdex (en anglais si la carte FR n'en a pas)
+  // Image officielle : TCGdex (en anglais si la carte FR n'en a pas), sinon pokemontcg.io pour
+  // les cartes que TCGdex n'illustre pas (Galerie Galaroise...). null si aucune source n'en a.
+  image_url: string | null
   price: CardPrice | null
 }
 

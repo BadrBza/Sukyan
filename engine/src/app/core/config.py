@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     # API TCGdex (cartes Pokemon et prix Cardmarket), SANS la langue : le code est ajoute a
     # chaque recherche selon la langue de la carte (fr, en, ja, zh-cn).
     tcgdex_api_url: str
+    # CDN d'images de pokemontcg.io (sans cle) : seconde source pour les cartes que TCGdex
+    # n'illustre dans aucune langue (Galerie Galaroise, Voute chromatique... voir card_repo).
+    pokemontcg_images_url: str
     # Compte Cloudinary ou sont stockees les photos de profil (secret : contient la cle d'API).
     cloudinary_url: SecretStr
     # Connexion : cle qui signe les jetons (secrete), duree du jeton d'acces (court : s'il est

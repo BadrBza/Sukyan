@@ -72,9 +72,10 @@ const SPARKLES = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 16 0 0 0 -10.6'/></filter><rect width='100%' height='100%' filter='url(#s)'/></svg>",
 )}")`
 
-// Effet holographique sur la face avant : reflets arc-en-ciel qui glissent avec la lumiere
-// (souris ou angle de la carte) ; en mouvement, des paillettes qui scintillent autour de la
-// lumiere et un reflet blanc dessous. Discret au repos, sans jamais gener la lecture du texte.
+// Effet holographique sur la face avant : reflets arc-en-ciel attenues (desatures, peu opaques)
+// qui glissent avec la lumiere (souris ou angle de la carte) ; en mouvement, des paillettes qui
+// scintillent autour de la lumiere et un reflet blanc dessous. Presque invisible au repos, sans
+// jamais gener la lecture du texte.
 function Holo({ rotation }: { rotation: CardRotation }) {
   const { light, isLit, lightTransition } = rotation
   const layer = 'pointer-events-none absolute inset-0'
@@ -87,8 +88,8 @@ function Holo({ rotation }: { rotation: CardRotation }) {
           backgroundImage: RAINBOW,
           backgroundSize: '300% 300%',
           backgroundPosition: `${light.x}% ${light.y}%`,
-          filter: 'saturate(1.3)',
-          opacity: isLit ? 0.5 : 0.22,
+          filter: 'saturate(0.7)',
+          opacity: isLit ? 0.25 : 0.08,
           transition: lightTransition,
         }}
       />

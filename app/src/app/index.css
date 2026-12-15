@@ -81,6 +81,31 @@
   }
 }
 
+/* Pokeball qui hesite (zone de photo du scan, analyse en cours) : deux secousses puis une pause,
+   comme pendant une capture dans les jeux. Sans chute : elle peut tourner en boucle. */
+@keyframes pokeball-shake {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10% {
+    transform: rotate(-16deg);
+  }
+  20% {
+    transform: rotate(12deg);
+  }
+  30% {
+    transform: rotate(0);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
 /* Apercu 3D du portfolio : la carte arrive en tournant un peu. */
 @keyframes card-enter {
   from {

@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent, type SubmitEvent } from 'react'
+import { Pokeball } from '../../../shared/components/Pokeball'
 import { imageHint } from '../../../shared/lib/image'
 import { FormAlert } from '../../../shared/ui/FormAlert'
 import { HiddenImageInput } from '../../../shared/ui/HiddenImageInput'
@@ -7,8 +8,19 @@ import { SubmitButton } from '../../../shared/ui/SubmitButton'
 import { MAX_IMAGE_SIZE } from '../api/scan'
 import type { ScanFormProps } from '../types'
 
-// Choix de la photo (clic, glisser-deposer ou appareil photo sur mobile), apercu,
-// bouton d'analyse et message d'erreur.
+// Ecran de Pokedex, pour la zone de photo et son apercu : fond blanc a fines lignes horizontales
+// bleu nuit tres legeres, bord fin et ombre pleine comme les boites de dialogue des jeux. La
+// couleur du bord depend de l'etat (photo glissee au-dessus ou non).
+const SCREEN =
+  'rounded-2xl border-2 bg-white bg-[linear-gradient(rgb(0_58_112/0.05)_1px,transparent_1px)] bg-size-[100%_4px] shadow-[0_2px_0_0_var(--brand-navy)] transition'
+
+// Pokeball qui hesite (keyframe pokeball-shake), en boucle : photo glissee au-dessus de la zone,
+// analyse en cours. motion-safe : immobile si le systeme demande moins d'animations.
+const SHAKE_LOOP = 'origin-bottom motion-safe:animate-[pokeball-shake_1.2s_ease-in-out_infinite]'
+
+// Choix de la photo (clic, glisser-deposer ou appareil photo sur mobile), apercu, bouton
+// d'analyse et message d'erreur. DA Pokemon : la zone est l'ecran d'un Pokedex qui vise une
+// carte, et la Pokeball tremble pendant l'analyse, comme une capture.
 export function ScanForm({
   preview,
   previewAlt,
@@ -53,23 +65,27 @@ export function ScanForm({
       {preview ? (
         <div
           {...dragProps}
-          className={`flex justify-center rounded-xl p-4 transition ${
-            isDragging ? 'bg-sky-50 ring-2 ring-(--brand-blue)' : 'bg-zinc-50'
+          className={`${SCREEN} flex justify-center p-4 sm:p-5 ${
+            isDragging ? 'border-(--brand-blue)' : 'border-(--brand-navy)'
           }`}
         >
-          <div className="relative overflow-hidden rounded-lg">
-            <img
-              src={preview}
-              alt={previewAlt}
-              onError={onPreviewError}
-              className={`max-h-80 transition sm:max-h-96 ${isSending ? 'opacity-60' : ''}`}
-            />
-            {isSending && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 h-0.5 animate-[scan-line_1.4s_ease-in-out_infinite_alternate] bg-white motion-reduce:hidden"
+          {/* La photo dans le viseur ; pendant l'analyse, un rayon bleu clair la parcourt. */}
+          <div className="relative p-2">
+            <ViewfinderCorners active={isDragging} />
+            <div className="relative overflow-hidden rounded-lg">
+              <img
+                src={preview}
+                alt={previewAlt}
+                onError={onPreviewError}
+                className={`max-h-80 transition sm:max-h-96 ${isSending ? 'opacity-60' : ''}`}
               />
-            )}
+              {isSending && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 h-0.5 animate-[scan-line_1.4s_ease-in-out_infinite_alternate] bg-(--brand-blue-light) shadow-[0_0_12px_2px_var(--brand-blue-light)] motion-reduce:hidden"
+                />
+              )}
+            </div>
           </div>
         </div>
       ) : (
@@ -77,21 +93,32 @@ export function ScanForm({
           type="button"
           onClick={openGallery}
           {...dragProps}
-          className={`flex min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center transition sm:min-h-72 ${
-            isDragging
-              ? 'border-(--brand-blue) bg-sky-50'
-              : 'border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50'
+          className={`group ${SCREEN} flex min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-4 p-6 text-center text-(--brand-navy) outline-offset-2 outline-(--brand-blue) focus-visible:outline-2 sm:min-h-72 ${
+            isDragging ? 'border-(--brand-blue)' : 'border-(--brand-navy)'
           }`}
         >
-          <UploadIcon />
-          <span className="mt-1 text-sm text-zinc-700">
-            <span className="hidden sm:inline">Glisse une photo ici ou </span>
-            <span className="font-medium text-(--brand-blue)">
-              <span className="sm:hidden">Choisis une photo</span>
-              <span className="hidden sm:inline">parcours tes fichiers</span>
-            </span>
+          {/* Cible au format d'une carte : ou et comment la cadrer. La Pokeball tremble une fois
+              au survol, en boucle quand une photo est glissee au-dessus. */}
+          <span className="relative flex aspect-[63/88] w-24 items-center justify-center sm:w-36">
+            <ViewfinderCorners active={isDragging} />
+            <Pokeball
+              className={`size-12 sm:size-14 ${
+                isDragging
+                  ? SHAKE_LOOP
+                  : 'origin-bottom group-hover:motion-safe:animate-[pokeball-shake_1.2s_ease-in-out]'
+              }`}
+            />
           </span>
-          <span className="text-xs text-zinc-400">{imageHint(MAX_IMAGE_SIZE)}</span>
+          <span className="flex flex-col gap-1">
+            <span className="text-sm">
+              <span className="hidden sm:inline">Glisse une photo ici ou </span>
+              <span className="font-semibold text-(--brand-blue)">
+                <span className="sm:hidden">Choisis une photo</span>
+                <span className="hidden sm:inline">parcours tes fichiers</span>
+              </span>
+            </span>
+            <span className="text-xs text-zinc-500">{imageHint(MAX_IMAGE_SIZE)}</span>
+          </span>
         </button>
       )}
 
@@ -132,6 +159,7 @@ export function ScanForm({
           disabled={!preview}
           label="Analyser la carte"
           sendingLabel="Analyse en cours…"
+          sendingIcon={<Pokeball className={`size-5 ${SHAKE_LOOP}`} />}
           className="flex-1"
         />
       </div>
@@ -141,23 +169,24 @@ export function ScanForm({
   )
 }
 
-function UploadIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      className="size-8 text-zinc-400"
+// Les quatre coins d'un viseur, aux angles du parent (qui doit etre en position relative).
+const CORNERS = [
+  'top-0 left-0 rounded-tl-lg border-t-[3px] border-l-[3px]',
+  'top-0 right-0 rounded-tr-lg border-t-[3px] border-r-[3px]',
+  'bottom-0 left-0 rounded-bl-lg border-b-[3px] border-l-[3px]',
+  'right-0 bottom-0 rounded-br-lg border-r-[3px] border-b-[3px]',
+]
+
+// Coins de viseur en bleu ; plus longs et bleu nuit quand une photo est glissee au-dessus.
+function ViewfinderCorners({ active }: { active: boolean }) {
+  const look = active ? 'size-7 border-(--brand-navy)' : 'size-5 border-(--brand-blue)'
+  return CORNERS.map((corner) => (
+    <span
+      key={corner}
       aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
-      />
-    </svg>
-  )
+      className={`pointer-events-none absolute transition-all ${corner} ${look}`}
+    />
+  ))
 }
 
 function CameraIcon() {

@@ -1,6 +1,8 @@
 """Seul endroit qui appelle l'API TCGdex (cartes Pokemon dans leur langue + prix Cardmarket).
 
 C'est aussi le seul fichier qui connait le format JSON de TCGdex : il le traduit en CardInfo.
+Pour les cartes que TCGdex n'illustre dans aucune langue, il construit l'adresse de l'image sur
+le CDN de pokemontcg.io (sans l'appeler).
 """
 
 import logging
@@ -34,6 +36,36 @@ _STAMP_SETS: dict[CardStamp, set[str]] = {
 # que le nom.
 _REPRINT_SETS = {"cel25cc", "30th-c"}
 
+# Extensions que TCGdex n'illustre dans aucune langue mais pokemontcg.io si : id TCGdex -> id
+# pokemontcg.io. Seulement des extensions verifiees (images presentes sur son CDN) : environ 700
+# des 1 700 cartes FR sans image. Le reste (kits du Dresseur BW a SM, promos recentes,
+# Collections Classiques, McDonald's FR...) n'y est pas. A completer si pokemontcg.io en ajoute.
+_POKEMONTCG_SETS = {
+    "swsh12.5gg": "swsh12pt5gg",  # Zenith Supreme, Galerie Galaroise
+    "swsh4.5sv": "swsh45sv",  # Destinees Radieuses, Voute chromatique
+    "sm7.5": "sm75",  # Majeste des Dragons
+    "sm3.5": "sm35",  # Legendes Brillantes
+    "swsh9tg": "swsh9tg",  # Galeries des Dresseurs
+    "swsh10tg": "swsh10tg",
+    "swsh11tg": "swsh11tg",
+    "swsh12tg": "swsh12tg",
+    "smp": "smp",  # promos SL, EB, HGSS
+    "swshp": "swshp",
+    "hgssp": "hsp",
+    "2011bw": "mcd11",  # McDonald's
+    "2012bw": "mcd12",
+    "2016xy": "mcd16",
+    "2021swsh": "mcd21",
+    "2022swsh": "mcd22",
+    "tk-ex-latia": "tk1a",  # kits du Dresseur EX
+    "tk-ex-latio": "tk1b",
+    "tk-ex-p": "tk2a",
+    "tk-ex-m": "tk2b",
+    "sve": "sve",  # Energies EV
+    "ecard2": "ecard2",  # Aquapolis
+    "cel25": "cel25",  # Celebrations
+}
+
 
 def find_card(
     name: str, number: str | None, language: CardLanguage, stamp: CardStamp | None = None
@@ -50,7 +82,7 @@ def find_card(
     """
     with _tcgdex() as http:
         card = _search(http, name, number, language, stamp)
-        return _to_card_info(_with_image(http, card, language), language) if card else None
+        return _to_card_info(card, language, _image_url(http, card, language)) if card else None
 
 
 def get_card(card_id: str, language: CardLanguage) -> CardInfo | None:
@@ -61,7 +93,7 @@ def get_card(card_id: str, language: CardLanguage) -> CardInfo | None:
     """
     with _tcgdex() as http:
         card = _card_detail(http, card_id, language)
-        return _to_card_info(_with_image(http, card, language), language) if card else None
+        return _to_card_info(card, language, _image_url(http, card, language)) if card else None
 
 
 @contextmanager
@@ -123,11 +155,16 @@ def _card_detail(http: httpx.Client, card_id: str, language: CardLanguage) -> di
     return response.raise_for_status().json()
 
 
-def _with_image(http: httpx.Client, card: dict[str, Any], language: CardLanguage) -> dict[str, Any]:
-    """Une carte francaise sans image prend l'image anglaise (voir _english_image)."""
-    if language == CardLanguage.FR and not card.get("image"):
-        card["image"] = _english_image(http, card["id"])
-    return card
+def _image_url(http: httpx.Client, card: dict[str, Any], language: CardLanguage) -> str | None:
+    """Adresse de l'image de la carte, prise a la premiere source qui en a une : TCGdex dans la
+    langue de la carte, TCGdex en anglais (carte francaise, voir _english_image), puis
+    pokemontcg.io (voir _pokemontcg_image). None si aucune."""
+    image = card.get("image")
+    if not image and language == CardLanguage.FR:
+        image = _english_image(http, card["id"])
+    if image:
+        return f"{image}/high.webp"
+    return _pokemontcg_image(card["id"])
 
 
 def _english_image(http: httpx.Client, card_id: str) -> str | None:
@@ -136,6 +173,20 @@ def _english_image(http: httpx.Client, card_id: str) -> str | None:
     anglais ou n'y a pas d'image non plus."""
     card = _card_detail(http, card_id, CardLanguage.EN)
     return card.get("image") if card else None
+
+
+def _pokemontcg_image(card_id: str) -> str | None:
+    """Image (en anglais) sur le CDN de pokemontcg.io d'une carte d'une extension de
+    _POKEMONTCG_SETS : "swsh12.5gg-GG01" -> ".../swsh12pt5gg/GG01_hires.png" ; None pour une
+    autre extension. Un numero tout en chiffres y perd ses zeros ("sve-001" -> "1"). L'adresse
+    est construite sans requete : si le fichier manque quand meme, le front garde son repli."""
+    pokemontcg_set = _POKEMONTCG_SETS.get(_set_id(card_id))
+    if pokemontcg_set is None:
+        return None
+    local_id = card_id.rsplit("-", 1)[1]
+    number = _strip_zeros(local_id) if local_id.isdigit() else local_id
+    base = get_settings().pokemontcg_images_url.rstrip("/")
+    return f"{base}/{pokemontcg_set}/{number}_hires.png"
 
 
 def _get(http: httpx.Client, path: str, **params: str) -> Any:
@@ -160,7 +211,7 @@ def _set_size(card: dict[str, Any]) -> int | None:
     return card["set"].get("cardCount", {}).get("official")
 
 
-def _to_card_info(card: dict[str, Any], language: CardLanguage) -> CardInfo:
+def _to_card_info(card: dict[str, Any], language: CardLanguage, image_url: str | None) -> CardInfo:
     total = _set_size(card)
     return CardInfo(
         id=card["id"],
@@ -168,7 +219,7 @@ def _to_card_info(card: dict[str, Any], language: CardLanguage) -> CardInfo:
         name=card["name"],
         set_name=card["set"]["name"],
         number=f"{card['localId']}/{total}" if total else card["localId"],
-        image_url=f"{card['image']}/high.webp" if card.get("image") else None,
+        image_url=image_url,
         price=_to_price(card),
     )
 
