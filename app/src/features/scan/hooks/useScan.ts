@@ -6,7 +6,7 @@ import { MAX_IMAGE_SIZE, scanCard } from '../api/scan'
 import type { ScanOutput } from '../types'
 
 // Etat du scan : image choisie, son apercu, l'envoi au backend et son resultat.
-// Apres un scan reussi, l'apercu montre l'image officielle de la carte (TCGdex) a la place de la
+// Apres un scan reussi, l'apercu montre l'image officielle de la carte (Valo.Data) a la place de la
 // photo ; sans image officielle, ou si elle ne charge pas, la photo reste.
 export function useScan() {
   const [image, setImage] = useState<File | null>(null)

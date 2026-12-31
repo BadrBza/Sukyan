@@ -12,7 +12,8 @@ from app.services.card_service import search_card
 # repondu (un seul appel au LLM par scan), aucun modele ne lit donc le texte renvoye.
 # content_and_artifact : la carte trouvee (CardInfo ou None) est renvoyee telle quelle dans
 # ToolMessage.artifact, pour llm/runner.py.
-# CardSourceUnavailable (TCGdex injoignable) n'est pas attrapee : elle remonte jusqu'a la route.
+# CardSourceUnavailable (Valo.Data injoignable ou limite atteinte) n'est pas attrapee : elle
+# remonte jusqu'a la route.
 @tool(return_direct=True, response_format="content_and_artifact")
 def get_card(
     name: Annotated[
@@ -55,7 +56,14 @@ def get_card(
             "null si aucune tete de Pikachu."
         ),
     ] = None,
+    english_name: Annotated[
+        str | None,
+        Field(
+            description="Seulement si la carte n'est pas en anglais : son nom anglais officiel "
+            '(ex "リザードンex" -> "Charizard ex", "Dracaufeu" -> "Charizard"). null sinon.'
+        ),
+    ] = None,
 ) -> tuple[str, CardInfo | None]:
     """Donne le nom, l'extension et le numero d'une carte Pokemon, et son prix Cardmarket."""
-    card = search_card(name, number, condition, language, stamp)
+    card = search_card(name, number, condition, language, stamp, english_name)
     return (f"{card.name} ({card.set_name})" if card else "Aucune carte trouvee."), card

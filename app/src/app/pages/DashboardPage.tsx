@@ -1,13 +1,13 @@
 import { Link } from 'react-router'
 import type { User } from '../../features/auth/types'
+import { EmptyCollection } from '../../features/portfolio/components/EmptyCollection'
 import { GrowthChart } from '../../features/portfolio/components/GrowthChart'
 import { TopCards } from '../../features/portfolio/components/TopCards'
 import { TotalValueCard } from '../../features/portfolio/components/TotalValueCard'
 import { usePortfolio } from '../../features/portfolio/hooks/usePortfolio'
 import { growthSeries, topCards } from '../../features/portfolio/lib/stats'
 import { FormAlert } from '../../shared/ui/FormAlert'
-import { Pokeball } from '../../shared/components/Pokeball'
-import { BUTTON, CARD, PRIMARY, SECONDARY_ON_DARK } from '../../shared/ui/styles'
+import { BUTTON, PAGE, SECONDARY_ON_DARK } from '../../shared/ui/styles'
 
 // Accueil d'un compte connecte : le recap de la collection (valeur totale, courbe de croissance,
 // top 5 des cartes les plus cheres). Le scan est dans la navigation (sidebar, barre du bas).
@@ -16,8 +16,8 @@ export function DashboardPage({ user }: { user: User }) {
   const cards = portfolio?.cards ?? []
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <h1 className="truncate font-(family-name:--font-display) text-3xl font-bold tracking-tight sm:text-4xl">
+    <div className={PAGE}>
+      <h1 className="truncate text-3xl font-bold tracking-tight sm:text-4xl">
         Bonjour {user.username}
       </h1>
 
@@ -25,16 +25,7 @@ export function DashboardPage({ user }: { user: User }) {
         {isLoading && <p className="text-center text-sm text-zinc-500">Chargement…</p>}
         {error && <FormAlert message={error} />}
         {portfolio && cards.length === 0 && (
-          <div className={`${CARD} flex flex-col items-center gap-4 py-10 text-center sm:py-12`}>
-            <p className="max-w-sm text-zinc-500">
-              Ta collection est vide pour l'instant. Scanne une carte, puis ajoute-la depuis le
-              résultat : sa valeur apparaîtra ici.
-            </p>
-            <Link to="/scan" className={`group ${BUTTON} ${PRIMARY}`}>
-              <Pokeball className="size-6 transition-transform group-hover:-rotate-20 motion-reduce:transition-none" />
-              Scanner une carte
-            </Link>
-          </div>
+          <EmptyCollection message="Ta collection est vide pour l'instant. Scanne une carte, puis ajoute-la depuis le résultat : sa valeur apparaîtra ici." />
         )}
         {portfolio && cards.length > 0 && (
           <>

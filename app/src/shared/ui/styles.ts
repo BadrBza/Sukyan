@@ -3,6 +3,9 @@
 // (--surface), boutons en pilule, champs remplis de gris. Pensee mobile : boutons et champs de
 // 48 px de haut sur mobile (zones tactiles), 44 px a partir de sm pour les boutons.
 
+// Conteneur des pages larges des comptes (tableau de bord, portfolio) : centre, marges.
+export const PAGE = 'mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10'
+
 // Carte blanche, sans contour ni ombre : le fond gris de la page suffit a la detacher.
 export const CARD = 'rounded-3xl bg-white p-5 sm:p-6'
 

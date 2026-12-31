@@ -11,10 +11,7 @@ export function TopCards({ cards }: TopCardsProps) {
   return (
     <section className={CARD} aria-labelledby="top-cards-title">
       <div className="flex items-baseline justify-between gap-3">
-        <h2
-          id="top-cards-title"
-          className="font-(family-name:--font-display) text-xl font-bold tracking-tight"
-        >
+        <h2 id="top-cards-title" className="text-xl font-bold tracking-tight">
           Tes cartes les plus chères
         </h2>
         {/* 44 px de zone tactile, sans agrandir l'en-tete (marges negatives). */}

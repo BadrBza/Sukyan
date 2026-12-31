@@ -48,9 +48,7 @@ export function CardPreview({ card, onClose, onRemove }: CardPreviewProps) {
         </div>
 
         <div className="text-center">
-          <h2 className="font-(family-name:--font-display) text-xl font-bold tracking-tight">
-            {card.name}
-          </h2>
+          <h2 className="text-xl font-bold tracking-tight">{card.name}</h2>
           <p className="mt-1 text-sm text-white/70">
             {card.set_name} · {card.number}
           </p>

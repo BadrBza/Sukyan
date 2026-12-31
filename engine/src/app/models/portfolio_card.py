@@ -13,15 +13,16 @@ class PortfolioCard(Base):
     """Une carte ajoutee au portfolio d'un compte, apres un scan.
 
     Une ligne par carte ajoutee : la meme carte ajoutee deux fois donne deux lignes, chacune
-    avec son etat. Les infos et les prix sont ceux du jour de l'ajout (copies de TCGdex) ;
-    card_id et language permettent de relire la carte sur TCGdex pour mettre les prix a jour.
+    avec son etat. Les infos et les prix sont ceux du jour de l'ajout (copies de Valo.Data) ;
+    card_id et language permettent de relire la carte sur Valo.Data pour mettre les prix a jour
+    (les cartes ajoutees avant le passage a Valo.Data gardent un id TCGdex).
     """
 
     __tablename__ = "portfolio_cards"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    card_id: Mapped[str] = mapped_column(String(64))  # id TCGdex, ex "cel25cc-CC002"
+    card_id: Mapped[str] = mapped_column(String(64))  # id Valo.Data, ex "15680"
     language: Mapped[str] = mapped_column(String(8))  # CardLanguage, ex "fr"
     name: Mapped[str] = mapped_column(String(100))
     set_name: Mapped[str] = mapped_column(String(100))

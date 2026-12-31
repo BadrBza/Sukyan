@@ -19,7 +19,8 @@ def get_portfolio(user_id: UserId) -> PortfolioRead:
 
 @router.post("/cards", response_model=PortfolioCardRead, status_code=status.HTTP_201_CREATED)
 def add_card(data: PortfolioCardCreate, user_id: UserId) -> PortfolioCardRead:
-    """Ajoute une carte scannee ; 404 si TCGdex ne la connait pas, 503 s'il est injoignable."""
+    """Ajoute une carte scannee ; 404 si Valo.Data ne la connait pas, 503 s'il est
+    injoignable."""
     return portfolio_service.add_card(user_id, data)
 
 

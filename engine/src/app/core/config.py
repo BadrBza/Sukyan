@@ -19,12 +19,10 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
     google_api_key: SecretStr
     gemini_model: str
-    # API TCGdex (cartes Pokemon et prix Cardmarket), SANS la langue : le code est ajoute a
-    # chaque recherche selon la langue de la carte (fr, en, ja, zh-cn).
-    tcgdex_api_url: str
-    # CDN d'images de pokemontcg.io (sans cle) : seconde source pour les cartes que TCGdex
-    # n'illustre dans aucune langue (Galerie Galaroise, Voute chromatique... voir card_repo).
-    pokemontcg_images_url: str
+    # API Valo.Data (cartes Pokemon, images, prix Cardmarket) et sa cle (secrete, envoyee en
+    # en-tete par card_repo, jamais cote navigateur).
+    valotcg_api_url: str
+    valotcg_api_key: SecretStr
     # Compte Cloudinary ou sont stockees les photos de profil (secret : contient la cle d'API).
     cloudinary_url: SecretStr
     # Connexion : cle qui signe les jetons (secrete), duree du jeton d'acces (court : s'il est

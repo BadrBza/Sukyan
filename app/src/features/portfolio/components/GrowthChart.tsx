@@ -35,10 +35,7 @@ const FULL_DAY = new Intl.DateTimeFormat('fr-FR', {
 export function GrowthChart({ points }: GrowthChartProps) {
   return (
     <section className={CARD} aria-labelledby="growth-title">
-      <h2
-        id="growth-title"
-        className="font-(family-name:--font-display) text-xl font-bold tracking-tight"
-      >
+      <h2 id="growth-title" className="text-xl font-bold tracking-tight">
         Croissance de ta collection
       </h2>
 

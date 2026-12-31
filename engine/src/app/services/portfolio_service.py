@@ -23,10 +23,10 @@ def get_portfolio(user_id: int) -> PortfolioRead:
 
 
 def add_card(user_id: int, data: PortfolioCardCreate) -> PortfolioCardRead:
-    """Ajoute une carte au portfolio. Ses infos et son prix sont relus sur TCGdex (le front
+    """Ajoute une carte au portfolio. Ses infos et son prix sont relus sur Valo.Data (le front
     n'envoie que de quoi la retrouver), puis gardes tels quels.
 
-    Leve CardNotFound si TCGdex ne connait pas la carte, CardSourceUnavailable s'il est
+    Leve CardNotFound si Valo.Data ne connait pas la carte, CardSourceUnavailable s'il est
     injoignable, NotAuthenticated si le compte n'existe plus.
     """
     card = card_service.get_card(data.card_id, data.language, data.condition)

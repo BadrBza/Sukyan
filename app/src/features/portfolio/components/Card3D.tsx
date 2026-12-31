@@ -7,7 +7,7 @@ import type { Card3DProps, CardRotation } from '../types'
 const FACE =
   'absolute inset-0 overflow-hidden rounded-[4.76%/3.41%] backface-hidden shadow-[0_24px_60px_-12px_rgb(0_0_0/0.65)]'
 
-// Carte en 3D a deux faces : l'image TCGdex devant, le dos de sa langue derriere. La rotation
+// Carte en 3D a deux faces : l'image officielle devant, le dos de sa langue derriere. La rotation
 // (glisser, survol, clavier) vient de useCardRotation ; ici, seulement l'affichage. Occupe toute
 // la largeur de son parent.
 export function Card3D({ card, rotation }: Card3DProps) {

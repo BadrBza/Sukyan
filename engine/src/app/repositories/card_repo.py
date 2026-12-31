@@ -1,8 +1,9 @@
-"""Seul endroit qui appelle l'API TCGdex (cartes Pokemon dans leur langue + prix Cardmarket).
+"""Seul endroit qui appelle l'API Valo.Data (cartes Pokemon, images et prix Cardmarket).
 
-C'est aussi le seul fichier qui connait le format JSON de TCGdex : il le traduit en CardInfo.
-Pour les cartes que TCGdex n'illustre dans aucune langue, il construit l'adresse de l'image sur
-le CDN de pokemontcg.io (sans l'appeler).
+C'est aussi le seul fichier qui connait le format JSON de Valo.Data : il le traduit en CardInfo.
+Une recherche coute 2 appels (2 credits) : identification en texte libre (5 candidats, choisis
+ici), puis resume de la carte retenue (fiche, image, prix). Sur le forfait Sandbox, chaque
+candidat compte dans le plafond de cartes distinctes du mois.
 """
 
 import logging
@@ -11,7 +12,6 @@ import unicodedata
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
-from urllib.parse import quote
 
 import httpx
 
@@ -21,238 +21,222 @@ from app.schemas import CardInfo, CardLanguage, CardPrice, CardStamp
 
 logger = logging.getLogger(__name__)
 
-# Fiches lues au plus pour trouver la bonne extension (le total "/102" n'est que dans la fiche).
-MAX_CARDS = 5
 _SEPARATORS = re.compile(r"[\s\-&'’]+")  # espaces, tirets, "&" et apostrophes
+# Etoile des cartes Gold Star, ecrite de mille facons par le modele ou par la source : le mot
+# "star" ou "etoile", et tout symbole (categories Unicode So et Sm : ☆ ★ ⭐ 🌟 ≛ ⟡...), sauf
+# les signes ♀ et ♂ qui distinguent les Nidoran.
+_STAR_WORDS = re.compile(r"\bstar\b|\betoile\b")
+_KEPT_SYMBOLS = {"♀", "♂"}
+# Caracteres du numero lu a garder : "149/147★" (etoile de rarete) -> "149/147".
+_NUMBER_NOISE = re.compile(r"[^\w/]")
+_ANNOTATION = re.compile(r"\(.*?\)")  # "Charizard (Black Dot Error)" : variante du catalogue
 
-# Extensions TCGdex des cartes qui portent chaque tampon anniversaire (memes ids en FR et EN ;
-# S8a, M6a et MF n'existent qu'en japonais).
-_STAMP_SETS: dict[CardStamp, set[str]] = {
-    CardStamp.YEARS_25: {"cel25", "cel25cc", "2021swsh", "S8a"},
-    CardStamp.YEARS_30: {"30th", "30th-c", "M6a", "MF"},
+# Extensions Valo.Data (codes, en minuscules) des cartes qui portent chaque tampon anniversaire :
+# Celebrations et sa Collection Classique, 30e Anniversaire (et sa Collection Classique, meme
+# code), et leurs equivalents japonais.
+_STAMP_EDITIONS: dict[CardStamp, set[str]] = {
+    CardStamp.YEARS_25: {"clb", "ccc", "s8a", "s8a-g", "s8a-p"},
+    CardStamp.YEARS_30: {"30c", "x30c", "m6a", "mf"},
 }
-# "Collections Classiques" : reeditions d'anciennes cartes qui gardent leur numero d'origine
-# imprime ("4/102"), alors que TCGdex les numerote dans l'extension ("CC002") : on n'y compare
-# que le nom.
-_REPRINT_SETS = {"cel25cc", "30th-c"}
-
-# Extensions que TCGdex n'illustre dans aucune langue mais pokemontcg.io si : id TCGdex -> id
-# pokemontcg.io. Seulement des extensions verifiees (images presentes sur son CDN) : environ 700
-# des 1 700 cartes FR sans image. Le reste (kits du Dresseur BW a SM, promos recentes,
-# Collections Classiques, McDonald's FR...) n'y est pas. A completer si pokemontcg.io en ajoute.
-_POKEMONTCG_SETS = {
-    "swsh12.5gg": "swsh12pt5gg",  # Zenith Supreme, Galerie Galaroise
-    "swsh4.5sv": "swsh45sv",  # Destinees Radieuses, Voute chromatique
-    "sm7.5": "sm75",  # Majeste des Dragons
-    "sm3.5": "sm35",  # Legendes Brillantes
-    "swsh9tg": "swsh9tg",  # Galeries des Dresseurs
-    "swsh10tg": "swsh10tg",
-    "swsh11tg": "swsh11tg",
-    "swsh12tg": "swsh12tg",
-    "smp": "smp",  # promos SL, EB, HGSS
-    "swshp": "swshp",
-    "hgssp": "hsp",
-    "2011bw": "mcd11",  # McDonald's
-    "2012bw": "mcd12",
-    "2016xy": "mcd16",
-    "2021swsh": "mcd21",
-    "2022swsh": "mcd22",
-    "tk-ex-latia": "tk1a",  # kits du Dresseur EX
-    "tk-ex-latio": "tk1b",
-    "tk-ex-p": "tk2a",
-    "tk-ex-m": "tk2b",
-    "sve": "sve",  # Energies EV
-    "ecard2": "ecard2",  # Aquapolis
-    "cel25": "cel25",  # Celebrations
+# Code ajoute a la recherche quand un tampon est lu : sans lui, la reedition (ex. Lugia 149/147
+# des 30 ans) n'apparait pas parmi les 5 candidats, derriere la carte d'origine.
+_STAMP_HINT: dict[CardStamp, dict[CardLanguage, str]] = {
+    CardStamp.YEARS_25: {CardLanguage.EN: "CCC", CardLanguage.JA: "S8a"},
+    CardStamp.YEARS_30: {CardLanguage.JA: "M6a"},
 }
+_DEFAULT_HINT = {CardStamp.YEARS_25: "CLB", CardStamp.YEARS_30: "30C"}
 
 
 def find_card(
-    name: str, number: str | None, language: CardLanguage, stamp: CardStamp | None = None
+    name: str,
+    number: str | None,
+    language: CardLanguage,
+    stamp: CardStamp | None = None,
+    english_name: str | None = None,
 ) -> CardInfo | None:
     """Cherche une carte par nom et, si donne, par numero imprime ("4/102" ou "4").
 
-    La recherche se fait dans la langue de la carte : le nom doit etre ecrit dans cette langue
-    ("リザードンex" en japonais). Une carte japonaise a les prix de sa fiche Cardmarket japonaise.
-    Avec un tampon anniversaire, seules les extensions de ce tampon sont gardees.
+    Le nom est celui imprime dans la langue de la carte, sauf pour une carte japonaise : le
+    catalogue japonais de Valo.Data est nomme en anglais, on cherche alors avec english_name.
+    Avec un tampon anniversaire, les reeditions de ce tampon passent en premier, puis celles de
+    l'autre tampon (le modele confond 25 et 30).
 
-    Renvoie la premiere carte qui correspond, avec ses prix du marche (sans estimation selon
-    l'etat) ; None si aucune. Leve CardSourceUnavailable si TCGdex est injoignable ou repond en
-    erreur.
+    Renvoie la carte retenue, avec ses prix du marche (sans estimation selon l'etat) ; None si
+    aucun candidat ne correspond. Leve CardSourceUnavailable si Valo.Data est injoignable,
+    repond en erreur ou si la limite du forfait est atteinte.
     """
-    with _tcgdex() as http:
-        card = _search(http, name, number, language, stamp)
-        return _to_card_info(card, language, _image_url(http, card, language)) if card else None
+    search_name = english_name if language == CardLanguage.JA and english_name else name
+    number = _NUMBER_NOISE.sub("", number) or None if number else None
+    hint = _STAMP_HINT[stamp].get(language, _DEFAULT_HINT[stamp]) if stamp else ""
+    # Etoiles en toutes lettres : Valo.Data comprend "Rayquaza star", pas forcement "Rayquaza 🌟".
+    query_name = "".join(" star " if _is_star(char) else char for char in search_name)
+    query = " ".join(" ".join((query_name, number or "", hint)).split())[:120]
+    with _valotcg() as http:
+        found = _get(
+            http,
+            "/data/v1/analysis/identify",
+            q=query,
+            game="pokemon",
+            language=_language(language),
+        )
+        card = _pick((found or {}).get("candidates", []), search_name, number, stamp)
+        return _summary(http, card["card_id"], language) if card else None
 
 
 def get_card(card_id: str, language: CardLanguage) -> CardInfo | None:
-    """Relit une carte par son id TCGdex ("cel25cc-CC002"), avec ses prix du marche du jour
-    (sans estimation selon l'etat) ; None si TCGdex ne la connait pas dans cette langue.
+    """Relit une carte par son id Valo.Data ("15680"), avec ses prix du marche du jour (sans
+    estimation selon l'etat) ; None si l'id est inconnu (ou un ancien id TCGdex).
 
-    Leve CardSourceUnavailable si TCGdex est injoignable ou repond en erreur.
+    Leve CardSourceUnavailable si Valo.Data est injoignable ou repond en erreur.
     """
-    with _tcgdex() as http:
-        card = _card_detail(http, card_id, language)
-        return _to_card_info(card, language, _image_url(http, card, language)) if card else None
+    if not card_id.isdigit():
+        return None
+    with _valotcg() as http:
+        return _summary(http, int(card_id), language)
 
 
 @contextmanager
-def _tcgdex() -> Generator[httpx.Client, None, None]:
-    """Client HTTP de TCGdex : une erreur reseau ou une reponse en erreur devient
-    CardSourceUnavailable."""
+def _valotcg() -> Generator[httpx.Client, None, None]:
+    """Client HTTP de Valo.Data (cle en en-tete) : une erreur reseau ou une reponse en erreur
+    devient CardSourceUnavailable. La cle n'apparait jamais dans les journaux."""
+    settings = get_settings()
+    headers = {"Authorization": f"Bearer {settings.valotcg_api_key.get_secret_value()}"}
     try:
-        with httpx.Client(base_url=get_settings().tcgdex_api_url.rstrip("/"), timeout=10) as http:
+        with httpx.Client(
+            base_url=settings.valotcg_api_url.rstrip("/"), headers=headers, timeout=15
+        ) as http:
             yield http
     except httpx.HTTPError as e:
-        logger.warning("TCGdex indisponible : %s", e)
+        logger.warning("Valo.Data indisponible : %s", e)
         raise CardSourceUnavailable(
             "Le service des cartes est indisponible, réessaie plus tard."
         ) from e
 
 
-def _search(
-    http: httpx.Client,
-    name: str,
-    number: str | None,
-    language: CardLanguage,
-    stamp: CardStamp | None,
-) -> dict[str, Any] | None:
-    """Fiche TCGdex brute de la premiere carte qui correspond ; None si aucune."""
-    card_number, set_size = _split_number(number)
-    wanted = _normalize(name)
-
-    # TCGdex compare le nom au caractere pres ("Pikachu ex" ne trouve pas "Pikachu-ex") : on
-    # cherche large avec un seul mot, puis on compare les noms normalises ici. Le filtre du
-    # numero est aussi fait ici : celui de TCGdex n'est pas exact ("4" trouve 14 et 40).
-    results = _get(http, f"/{language}/cards", name=_search_word(name))
-    candidates = [
-        c
-        for c in results
-        if wanted in _normalize(c["name"])
-        and (stamp is None or _set_id(c["id"]) in _STAMP_SETS[stamp])
-        and (
-            not card_number
-            or _is_reprint(c["id"], stamp)
-            or _strip_zeros(c["localId"]) == card_number
-        )
-    ]
-
-    for candidate in candidates[:MAX_CARDS]:
-        card = _card_detail(http, candidate["id"], language)
-        if card is None or (
-            set_size and not _is_reprint(card["id"], stamp) and _set_size(card) != set_size
-        ):
-            continue
-        return card
-    return None
-
-
-def _card_detail(http: httpx.Client, card_id: str, language: CardLanguage) -> dict[str, Any] | None:
-    """Fiche complete d'une carte (prix compris) ; None si elle n'existe pas dans cette langue."""
-    response = http.get(f"/{language}/cards/{quote(card_id, safe='')}")
+def _get(http: httpx.Client, path: str, **params: str) -> dict[str, Any] | None:
+    """GET sur Valo.Data qui renvoie le JSON ; None si 404. Une limite du forfait (429) devient
+    CardSourceUnavailable avec un message clair ; les autres erreurs remontent (httpx)."""
+    response = http.get(path, params=params)
     if response.status_code == httpx.codes.NOT_FOUND:
         return None
+    if response.status_code == httpx.codes.TOO_MANY_REQUESTS:
+        code = response.json().get("error", {}).get("code")
+        logger.warning("Valo.Data : limite atteinte (%s)", code)
+        raise CardSourceUnavailable(
+            "Trop de scans d'affilée, réessaie dans une minute."
+            if code == "rate_limited"
+            else "Limite de l'API des cartes atteinte pour aujourd'hui ou ce mois-ci."
+        )
     return response.raise_for_status().json()
 
 
-def _image_url(http: httpx.Client, card: dict[str, Any], language: CardLanguage) -> str | None:
-    """Adresse de l'image de la carte, prise a la premiere source qui en a une : TCGdex dans la
-    langue de la carte, TCGdex en anglais (carte francaise, voir _english_image), puis
-    pokemontcg.io (voir _pokemontcg_image). None si aucune."""
-    image = card.get("image")
-    if not image and language == CardLanguage.FR:
-        image = _english_image(http, card["id"])
-    if image:
-        return f"{image}/high.webp"
-    return _pokemontcg_image(card["id"])
+def _pick(
+    candidates: list[dict[str, Any]],
+    name: str,
+    number: str | None,
+    stamp: CardStamp | None,
+) -> dict[str, Any] | None:
+    """Fiche (CardSummary) du candidat retenu parmi ceux de l'identification ; None si aucun
+    n'a le meme numero imprime (s'il est donne) et un nom compatible.
+
+    Classement : extensions anniversaire du tampon lu, puis de l'autre tampon, puis les autres
+    (sans tampon : les extensions anniversaire en dernier) ; puis un nom sans annotation, avant
+    le score : une variante annotee est plus rare ("Charizard (Black Dot Error)" a 0.82 passait
+    devant "Charizard" a 0.81) ; puis un nom identique au nom lu ("Lugia" avant "Lugia ex",
+    utile surtout sans numero) ; puis le score de Valo.Data ; a egalite, si le nom lu a une
+    etoile, une carte Gold Star.
+    """
+    card_number = _strip_zeros(number.partition("/")[0]) if number else None
+    wanted = _name_tokens(name)
+    wants_star = "star" in wanted
+    wanted.discard("star")  # l'etoile n'est pas toujours dans le nom du catalogue
+
+    def matches(card: dict[str, Any]) -> bool:
+        # Numero du catalogue sans total ("149") ou avec ("149/147", selon l'extension).
+        printed = (card.get("printed_number") or card.get("number") or "").partition("/")[0]
+        if card_number and _strip_zeros(printed) != card_number:
+            return False
+        names = (card.get("name") or "", card.get("name_en") or "")
+        return any(wanted <= _name_tokens(each) for each in names if each)
+
+    def rank(candidate: dict[str, Any]) -> tuple[int, bool, bool, float, bool]:
+        card = candidate["card"]
+        edition = ((card.get("edition") or {}).get("code") or "").lower()
+        if stamp:
+            other = next(each for each in CardStamp if each != stamp)
+            order = (_STAMP_EDITIONS[stamp], _STAMP_EDITIONS[other])
+            stamp_rank = next((i for i, codes in enumerate(order) if edition in codes), 2)
+        else:
+            stamp_rank = int(any(edition in codes for codes in _STAMP_EDITIONS.values()))
+        tokens = _name_tokens(card.get("name") or "")
+        has_star = "star" in tokens
+        annotated = bool(_ANNOTATION.search(card.get("name") or ""))
+        exact = tokens - {"star"} == wanted
+        score = -candidate.get("score", 0)
+        return stamp_rank, annotated, not exact, score, wants_star != has_star
+
+    kept = [candidate for candidate in candidates if matches(candidate["card"])]
+    return min(kept, key=rank)["card"] if kept else None
 
 
-def _english_image(http: httpx.Client, card_id: str) -> str | None:
-    """Image anglaise d'une carte francaise qui n'a pas la sienne (17 % des cartes FR) : les deux
-    langues partagent les memes identifiants ("swsh7-215"). None si la carte n'existe pas en
-    anglais ou n'y a pas d'image non plus."""
-    card = _card_detail(http, card_id, CardLanguage.EN)
-    return card.get("image") if card else None
-
-
-def _pokemontcg_image(card_id: str) -> str | None:
-    """Image (en anglais) sur le CDN de pokemontcg.io d'une carte d'une extension de
-    _POKEMONTCG_SETS : "swsh12.5gg-GG01" -> ".../swsh12pt5gg/GG01_hires.png" ; None pour une
-    autre extension. Un numero tout en chiffres y perd ses zeros ("sve-001" -> "1"). L'adresse
-    est construite sans requete : si le fichier manque quand meme, le front garde son repli."""
-    pokemontcg_set = _POKEMONTCG_SETS.get(_set_id(card_id))
-    if pokemontcg_set is None:
+def _summary(http: httpx.Client, card_id: int, language: CardLanguage) -> CardInfo | None:
+    """Resume Valo.Data d'une carte (fiche, image, prix) traduit en CardInfo ; None si 404."""
+    summary = _get(http, f"/data/v1/analysis/cards/{card_id}/summary")
+    if not summary or not summary.get("card"):
         return None
-    local_id = card_id.rsplit("-", 1)[1]
-    number = _strip_zeros(local_id) if local_id.isdigit() else local_id
-    base = get_settings().pokemontcg_images_url.rstrip("/")
-    return f"{base}/{pokemontcg_set}/{number}_hires.png"
-
-
-def _get(http: httpx.Client, path: str, **params: str) -> Any:
-    """GET sur TCGdex qui renvoie le JSON, ou leve une erreur si la reponse n'est pas 2xx."""
-    return http.get(path, params=params).raise_for_status().json()
-
-
-def _set_id(card_id: str) -> str:
-    """Extension d'une carte d'apres son id TCGdex : "cel25cc-CC002" -> "cel25cc"."""
-    return card_id.rsplit("-", 1)[0]
-
-
-def _is_reprint(card_id: str, stamp: CardStamp | None) -> bool:
-    """Reedition tamponnee d'une Collection Classique : son numero imprime n'est pas celui de
-    TCGdex, seul le nom compte. Jamais sans tampon : un Dracaufeu 4/102 sans tampon reste
-    celui du Set de Base."""
-    return stamp is not None and _set_id(card_id) in _REPRINT_SETS
-
-
-def _set_size(card: dict[str, Any]) -> int | None:
-    """Nombre officiel de cartes de l'extension : le "102" de "4/102"."""
-    return card["set"].get("cardCount", {}).get("official")
-
-
-def _to_card_info(card: dict[str, Any], language: CardLanguage, image_url: str | None) -> CardInfo:
-    total = _set_size(card)
+    card = summary["card"]
     return CardInfo(
-        id=card["id"],
+        id=str(card["card_id"]),
         language=language,
         name=card["name"],
-        set_name=card["set"]["name"],
-        number=f"{card['localId']}/{total}" if total else card["localId"],
-        image_url=image_url,
-        price=_to_price(card),
+        set_name=(card.get("edition") or {}).get("name") or "",
+        number=card.get("number") or card.get("printed_number") or "",
+        image_url=card.get("image_url"),
+        price=_to_price(summary),
     )
 
 
-def _to_price(card: dict[str, Any]) -> CardPrice | None:
-    cardmarket = (card.get("pricing") or {}).get("cardmarket")
-    if not cardmarket:
+def _to_price(summary: dict[str, Any]) -> CardPrice | None:
+    """Prix Cardmarket (variante principale, toutes langues) : tendance, plus bas, moyenne 30 j.
+    Sans tendance Cardmarket (ex. Gold Star), le prix ValoTCG en euros sert de tendance."""
+    cardmarket = {
+        quote["metric"]: quote.get("amount")
+        for quote in summary.get("prices", [])
+        if quote.get("source") == "cardmarket"
+        and quote.get("variant") == "default"
+        and quote.get("market_language") == "global"
+        and quote.get("status") != "missing"
+    }
+    trend = cardmarket.get("trend")
+    if trend is None:
+        valotcg = summary.get("valotcg_price") or {}
+        trend = valotcg.get("amount") if valotcg.get("status") != "missing" else None
+    if trend is None and not cardmarket:
         return None
     return CardPrice(
-        trend=cardmarket.get("trend"),
-        low=cardmarket.get("low"),
-        average_30_days=cardmarket.get("avg30"),
+        trend=trend, low=cardmarket.get("low"), average_30_days=cardmarket.get("avg_30d")
     )
 
 
-def _search_word(name: str) -> str:
-    """Mot le plus long du nom, accents gardes : "M Dracaufeu-EX" -> "Dracaufeu"."""
-    return max(_SEPARATORS.split(name), key=len)
+def _language(language: CardLanguage) -> str:
+    """Code de langue de Valo.Data : le chinois simplifie y est "zh"."""
+    return "zh" if language == CardLanguage.ZH_CN else language.value
 
 
-def _normalize(text: str) -> str:
-    """ "Pikachu & Zekrom-GX" -> "pikachu et zekrom gx" : sans accents, tirets ni "&"."""
-    text = unicodedata.normalize("NFKD", text.lower().replace("&", " et "))
-    text = "".join(char for char in text if not unicodedata.combining(char))
-    return " ".join(_SEPARATORS.split(text)).strip()
+def _name_tokens(text: str) -> set[str]:
+    """Mots d'un nom, sans accents, tirets, "&" ni annotation, et toute etoile devenue "star" :
+    "Dracaufeu ☆ δ" -> {"dracaufeu", "star", "δ"}. Les marques sans chasse (Mn) partent avec
+    les accents, dont le selecteur de variante des emoji ("⭐️" = etoile + U+FE0F)."""
+    text = unicodedata.normalize("NFKD", _ANNOTATION.sub(" ", text).lower().replace("&", " et "))
+    text = "".join(
+        " star " if _is_star(char) else char for char in text if unicodedata.category(char) != "Mn"
+    )
+    return {token for token in _SEPARATORS.split(_STAR_WORDS.sub(" star ", text)) if token}
 
 
-def _split_number(number: str | None) -> tuple[str | None, int | None]:
-    """ "4/102" -> ("4", 102) ; "004" -> ("4", None) ; None -> (None, None)."""
-    if not number:
-        return None, None
-    card_number, _, set_size = number.partition("/")
-    return _strip_zeros(card_number), int(set_size) if set_size.strip().isdigit() else None
+def _is_star(char: str) -> bool:
+    """Symbole pris pour l'etoile d'une Gold Star (tout symbole sauf ♀ et ♂)."""
+    return unicodedata.category(char) in ("So", "Sm") and char not in _KEPT_SYMBOLS
 
 
 def _strip_zeros(card_number: str) -> str:

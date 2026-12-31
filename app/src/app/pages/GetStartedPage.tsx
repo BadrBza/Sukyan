@@ -2,7 +2,7 @@ import { Link, Navigate } from 'react-router'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { CardBackground } from '../../features/showcase/components/CardBackground'
 import { Pokeball } from '../../shared/components/Pokeball'
-import { HERO_BUTTON } from '../../shared/ui/styles'
+import { HERO_BUTTON, PRIMARY } from '../../shared/ui/styles'
 
 // Ce que fait Sukyan, en trois etapes.
 const STEPS = [
@@ -32,7 +32,7 @@ export function GetStartedPage() {
       <CardBackground />
       <div className="w-full max-w-2xl">
         <div className="text-center">
-          <h1 className="font-(family-name:--font-display) text-3xl font-bold tracking-tight text-balance text-shadow-md sm:text-5xl">
+          <h1 className="text-3xl font-bold tracking-tight text-balance text-shadow-md sm:text-5xl">
             Comment ça marche ?
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base text-pretty text-white/85 text-shadow-sm sm:text-lg">
@@ -62,9 +62,7 @@ export function GetStartedPage() {
                 >
                   Étape {index + 1}
                 </p>
-                <h2 className="font-(family-name:--font-display) text-lg font-bold tracking-tight">
-                  {title}
-                </h2>
+                <h2 className="text-lg font-bold tracking-tight">{title}</h2>
                 <p className="mt-1 text-sm text-pretty text-white/75">{text}</p>
               </div>
             </li>
@@ -72,10 +70,7 @@ export function GetStartedPage() {
         </ol>
 
         <div className="mt-10 flex flex-col items-center gap-4 text-center">
-          <Link
-            to="/inscription"
-            className={`${HERO_BUTTON} w-full bg-(--brand-blue) text-white hover:bg-(--brand-blue-hover) sm:w-auto`}
-          >
+          <Link to="/inscription" className={`${HERO_BUTTON} w-full ${PRIMARY} sm:w-auto`}>
             Créer un compte
           </Link>
           <p className="text-sm text-white/75">

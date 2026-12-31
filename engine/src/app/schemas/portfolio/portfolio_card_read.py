@@ -13,7 +13,7 @@ class PortfolioCardRead:
     """Carte du portfolio telle que l'API la renvoie : infos et prix du jour de l'ajout."""
 
     id: Annotated[int, Field(description="Identifiant de l'entree (sert a la retirer).")]
-    card_id: Annotated[str, Field(description="Identifiant TCGdex de la carte.")]
+    card_id: Annotated[str, Field(description="Identifiant Valo.Data de la carte.")]
     language: CardLanguage
     name: str
     set_name: str

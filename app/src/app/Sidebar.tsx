@@ -1,18 +1,18 @@
 import { NavLink } from 'react-router'
-import { CardsIcon, HomeIcon, ScanIcon } from '../shared/components/NavIcons'
+import { CardsIcon, HomeIcon, ScanFrameIcon } from '../shared/components/NavIcons'
 
 // Pages de la navigation des comptes connectes. "end" : le lien de l'accueil n'est actif que
 // sur "/" (sinon il le serait sur toutes les pages). isPrimary : l'action principale (le scan),
 // mise en avant dans la barre du bas.
 const NAV_ITEMS = [
   { to: '/', label: 'Accueil', Icon: HomeIcon, end: true, isPrimary: false },
-  { to: '/scan', label: 'Scanner', Icon: ScanIcon, end: false, isPrimary: true },
+  { to: '/scan', label: 'Scanner', Icon: ScanFrameIcon, end: false, isPrimary: true },
   { to: '/portfolio', label: 'Portfolio', Icon: CardsIcon, end: false, isPrimary: false },
 ]
 
 // Navigation des comptes connectes : colonne a gauche sur ordinateur, barre d'onglets fixee en
-// bas de l'ecran sur mobile (a portee du pouce), facon iOS : translucide, filet fin, trois
-// onglets egaux, le scan au centre sur une pastille bleue.
+// bas de l'ecran sur mobile (a portee du pouce) : bleu nuit aux coins arrondis, onglet actif en
+// blanc, les autres en blanc attenue, et le scan au centre dans un rond bleu.
 export function Sidebar() {
   return (
     <>
@@ -46,30 +46,40 @@ export function Sidebar() {
       {/* Au-dessus du contenu, et de la zone du geste d'accueil sur les ecrans sans bouton. */}
       <nav
         aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-black/10 bg-(--surface)/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 rounded-t-3xl bg-(--brand-navy-dark) pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgb(0_0_0/0.12)] lg:hidden"
       >
         <ul className="grid h-16 grid-cols-3">
           {NAV_ITEMS.map(({ to, label, Icon, end, isPrimary }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  `flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition active:opacity-60 ${
-                    isActive ? 'text-(--brand-blue)' : 'text-zinc-500'
-                  }`
-                }
-              >
-                {isPrimary ? (
-                  // L'action principale : icone blanche sur une pastille bleue, dans la barre.
-                  <span className="flex h-8 w-12 items-center justify-center rounded-full bg-(--brand-blue) text-white">
-                    <Icon className="size-5" />
-                  </span>
-                ) : (
+            <li key={to} className="flex items-center justify-center">
+              {isPrimary ? (
+                // L'action principale : rond bleu sans libelle visible (lu par aria-label), un
+                // halo clair quand on est sur le scan.
+                <NavLink
+                  to={to}
+                  end={end}
+                  aria-label={label}
+                  className={({ isActive }) =>
+                    `flex size-12 items-center justify-center rounded-full bg-(--brand-blue) text-white transition active:scale-95 ${
+                      isActive ? 'ring-4 ring-white/15' : ''
+                    }`
+                  }
+                >
                   <Icon className="size-6" />
-                )}
-                {label}
-              </NavLink>
+                </NavLink>
+              ) : (
+                <NavLink
+                  to={to}
+                  end={end}
+                  className={({ isActive }) =>
+                    `flex size-full flex-col items-center justify-center gap-1 text-[11px] transition active:opacity-60 ${
+                      isActive ? 'font-semibold text-white' : 'text-white/50 hover:text-white/80'
+                    }`
+                  }
+                >
+                  <Icon className="size-6" />
+                  {label}
+                </NavLink>
+              )}
             </li>
           ))}
         </ul>

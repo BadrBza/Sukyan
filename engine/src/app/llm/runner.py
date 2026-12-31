@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def scan_card(image: bytes, mime_type: str) -> CardInfo | None:
     """L'agent lit la photo et cherche la carte avec get_card : un seul appel au LLM.
 
-    Renvoie la carte trouvee (infos et prix de TCGdex), None si aucune ne correspond.
+    Renvoie la carte trouvee (infos et prix de Valo.Data), None si aucune ne correspond.
     Leve CardNotSupported si c'est une carte d'un autre jeu (l'agent a appele other_game),
     CardUnreadable si l'agent n'a pas pu lire la carte (il n'a appele aucun tool), et
     ModelUnavailable (reponse 503) si le LLM ne repond pas.

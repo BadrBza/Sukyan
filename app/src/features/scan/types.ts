@@ -1,37 +1,8 @@
 import type { ReactNode } from 'react'
+import type { CardInfo } from '../../shared/types/card'
 
-// Miroir de engine/src/app/schemas/ : a mettre a jour si un schema Python change.
-
-// Etat d'une carte, echelle Cardmarket (engine/src/app/schemas/card/card_condition.py).
-export type CardCondition = 'MT' | 'NM' | 'EX' | 'GD' | 'LP' | 'PL' | 'PO'
-
-// Prix Cardmarket en euros (card_price.py). estimated_for_condition = tendance x coefficient
-// de l'etat : c'est une estimation, pas un prix Cardmarket.
-export interface CardPrice {
-  trend: number | null
-  low: number | null
-  average_30_days: number | null
-  condition: CardCondition
-  estimated_for_condition: number | null
-  currency: string
-}
-
-// Langue imprimee sur la carte, code TCGdex (card_language.py).
-export type CardLanguage = 'fr' | 'en' | 'ja' | 'zh-cn'
-
-// Carte trouvee dans TCGdex (card_info.py) : ce que le resultat affiche, et de quoi la
-// retrouver (id et langue, envoyes pour l'ajouter au portfolio).
-export interface CardInfo {
-  id: string // identifiant TCGdex, ex "cel25cc-CC002"
-  language: CardLanguage
-  name: string
-  set_name: string
-  number: string
-  // Image officielle : TCGdex (en anglais si la carte FR n'en a pas), sinon pokemontcg.io pour
-  // les cartes que TCGdex n'illustre pas (Galerie Galaroise...). null si aucune source n'en a.
-  image_url: string | null
-  price: CardPrice | null
-}
+// Miroir de engine/src/app/schemas/scan/ : a mettre a jour si un schema Python change. Les
+// types de la carte elle-meme sont dans shared/types/card.ts.
 
 // Reponse de POST /api/v1/model/scan.
 export interface ScanOutput {

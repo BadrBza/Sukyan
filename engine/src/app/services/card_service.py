@@ -22,30 +22,29 @@ def search_card(
     condition: CardCondition,
     language: CardLanguage,
     stamp: CardStamp | None = None,
+    english_name: str | None = None,
 ) -> CardInfo | None:
     """Cherche une carte Pokemon dans sa langue et renvoie ses infos avec un prix estime pour
     son etat ; None si introuvable.
 
-    Essais successifs, du plus precis au plus large : avec le tampon anniversaire lu (la
-    reedition), puis avec l'autre tampon (le modele voit bien le tampon mais confond 25 et 30,
-    petits chiffres sur les joues de Pikachu : le Lugia 149/147 des 30 ans est lu "25"), puis
-    sans tampon (reedition absente de la source), puis sans le numero (souvent mal lu).
+    Le tampon anniversaire (reedition, et l'autre tampon : le modele confond 25 et 30) est gere
+    par le choix du candidat dans card_repo, sans appel en plus. Une seule relance, sans le
+    numero (souvent mal lu) : elle ne coute un appel que si rien ne correspond.
+    english_name sert aux cartes japonaises (catalogue nomme en anglais).
 
-    Leve CardSourceUnavailable si la source des cartes est injoignable.
+    Leve CardSourceUnavailable si la source des cartes est injoignable ou si la limite du
+    forfait est atteinte.
     """
-    stamps = [stamp, *(other for other in CardStamp if other != stamp)] if stamp else []
-    # dict.fromkeys : retire les essais en double (sans tampon ou sans numero) en gardant l'ordre.
-    attempts = dict.fromkeys([*((number, each) for each in stamps), (number, None), (None, None)])
-    for attempt_number, attempt_stamp in attempts:
-        card = card_repo.find_card(name, attempt_number, language, attempt_stamp)
+    for attempt_number in dict.fromkeys([number, None]):  # sans doublon si number est None
+        card = card_repo.find_card(name, attempt_number, language, stamp, english_name)
         if card:
             return _with_estimate(card, condition)
     return None
 
 
 def get_card(card_id: str, language: CardLanguage, condition: CardCondition) -> CardInfo | None:
-    """Relit une carte par son id TCGdex, avec le prix du jour estime pour son etat ; None si
-    elle n'existe pas dans cette langue.
+    """Relit une carte par son id Valo.Data, avec le prix du jour estime pour son etat ; None
+    si elle n'existe pas.
 
     Leve CardSourceUnavailable si la source des cartes est injoignable.
     """

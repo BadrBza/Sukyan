@@ -34,11 +34,12 @@ class AvatarStorageUnavailable(Exception):
 
 
 class CardSourceUnavailable(Exception):
-    """La source des cartes et des prix (TCGdex) est injoignable ou repond en erreur."""
+    """La source des cartes et des prix (Valo.Data) est injoignable, repond en erreur ou la limite
+    du forfait est atteinte."""
 
 
 class CardNotFound(Exception):
-    """Aucune carte ne porte cet identifiant TCGdex dans cette langue."""
+    """Aucune carte ne porte cet identifiant Valo.Data."""
 
 
 class PortfolioCardNotFound(Exception):

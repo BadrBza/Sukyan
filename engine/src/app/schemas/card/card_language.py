@@ -2,7 +2,8 @@ from enum import StrEnum
 
 
 class CardLanguage(StrEnum):
-    """Langue imprimee sur la carte ; la valeur est le code de langue de TCGdex."""
+    """Langue imprimee sur la carte (codes fr, en, ja, zh-cn ; "zh" pour Valo.Data, voir
+    card_repo._language)."""
 
     FR = "fr"  # Francais
     EN = "en"  # Anglais

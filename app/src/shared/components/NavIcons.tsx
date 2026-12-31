@@ -38,6 +38,16 @@ export function ScanIcon({ className }: { className: string }) {
   )
 }
 
+// Cadre de scan : quatre coins de viseur et la ligne du scan (navigation vers le scan).
+export function ScanFrameIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2" />
+      <path d="M7.5 12h9" />
+    </Icon>
+  )
+}
+
 // Chevron vers la droite, apres un lien simple ("Voir tout ›").
 export function ChevronRightIcon({ className }: { className: string }) {
   return (

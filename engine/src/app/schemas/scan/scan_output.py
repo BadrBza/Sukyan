@@ -10,5 +10,5 @@ class ScanOutput:
 
     card: CardInfo | None = Field(
         default=None,
-        description="Carte trouvee par get_card (infos et prix TCGdex) ; null si introuvable.",
+        description="Carte trouvee par get_card (infos et prix Valo.Data) ; null si introuvable.",
     )

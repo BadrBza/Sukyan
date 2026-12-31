@@ -1,9 +1,9 @@
 // Miroir de engine/src/app/schemas/portfolio/ : a mettre a jour si un schema Python change.
 import type { KeyboardEventHandler, PointerEventHandler, ReactNode } from 'react'
-import type { CardCondition, CardInfo, CardLanguage } from '../scan/types'
+import type { CardCondition, CardInfo, CardLanguage } from '../../shared/types/card'
 
 // Corps de POST /api/v1/portfolio/cards (PortfolioCardCreate) : de quoi retrouver la carte.
-// Le backend relit ses infos et son prix sur TCGdex.
+// Le backend relit ses infos et son prix sur Valo.Data.
 export interface AddCardInput {
   card_id: string // CardInfo.id
   language: CardLanguage
@@ -13,7 +13,7 @@ export interface AddCardInput {
 // Carte du portfolio (PortfolioCardRead) : infos et prix du jour de l'ajout.
 export interface PortfolioCard {
   id: number // identifiant de l'entree, sert a la retirer
-  card_id: string // identifiant TCGdex
+  card_id: string // identifiant Valo.Data (ancien id TCGdex pour les premieres cartes)
   language: CardLanguage
   name: string
   set_name: string

@@ -26,9 +26,7 @@ export function AddToPortfolio({ card }: AddToPortfolioProps) {
       >
         <Pokeball className="size-11 shrink-0 origin-bottom animate-[pokeball-catch_1.4s_ease-in-out_both] motion-reduce:animate-none" />
         <div className="min-w-0">
-          <p className="font-(family-name:--font-display) text-lg font-bold tracking-tight">
-            Carte capturée !
-          </p>
+          <p className="text-lg font-bold tracking-tight">Carte capturée !</p>
           {/* Ecart entre la phrase et le lien ; s'il passe a la ligne (mobile), il reste aligne a
               gauche (gap-x ne s'applique qu'entre elements d'une meme ligne). */}
           <p className="flex flex-wrap items-baseline gap-x-3 text-sm text-zinc-500">
